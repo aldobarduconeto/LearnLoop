@@ -1,0 +1,73 @@
+name: learnloop
+description: A cross platform learning application with flashcards, summaries, exercises and videos.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.7
+  http: ^1.6.0
+  html: ^0.15.7
+  xml: ^7.1.0
+  intl: ^0.20.3
+  sqflite: ^2.4.5
+  timezone: ^0.11.2
+  file_picker: ^13.1.0
+  url_launcher: ^6.3.2
+  video_player: ^2.8.5
+  flutter_edge_ai: 2.5.4
+  path_provider: ^2.0.15
+  flutter_riverpod: ^3.4.3
+  flutter_timezone: ^5.1.1
+  shared_preferences: ^2.5.6
+  sqflite_common_ffi: ^2.3.6
+  flutter_inappwebview: ^6.1.5
+  syncfusion_flutter_pdf: ^35.1.41
+  flutter_edge_ai_litertlm: 1.19.0
+  flutter_local_notifications: ^22.3.3
+  flutter_local_notifications_windows: ^3.1.1
+
+# Build-only compatibility fixes; original upstream licenses are retained.
+dependency_overrides:
+  flutter_inappwebview_android:
+    path: third_party/flutter_inappwebview_android
+  flutter_inappwebview_windows:
+    path: third_party/flutter_inappwebview_windows
+
+dev_dependencies:
+  shared_preferences_platform_interface: ^2.4.2
+  flutter_launcher_icons: ^0.14.3
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/learnloop_icon.png
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/learnloop_icon.png"
+  min_sdk_android: 21
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "assets/icons/learnloop_icon.png"
+    background_color: "#080F1D"
+    theme_color: "#6257FF"
+  windows:
+    generate: true
+    image_path: "assets/icons/learnloop_icon.png"
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: "assets/icons/learnloop_icon.png"
+  linux:
+    generate: true
+    image_path: "assets/icons/learnloop_icon.png"

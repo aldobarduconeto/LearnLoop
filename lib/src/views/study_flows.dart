@@ -1,0 +1,675 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../models/category.dart';
+import '../models/study_flow.dart';
+import '../providers.dart';
+import '../services/app_preferences.dart';
+import '../services/category_catalog_service.dart';
+import 'levels.dart';
+import 'study_flow_editor.dart';
+import 'widgets/level_status.dart';
+import 'widgets/library_widgets.dart';
+
+class StudyFlows extends ConsumerStatefulWidget {
+  const StudyFlows({super.key, this.onShowLevels});
+  final VoidCallback? onShowLevels;
+  @override
+  ConsumerState<StudyFlows> createState() => _StudyFlowsState();
+}
+
+class _StudyFlowsState extends ConsumerState<StudyFlows> {
+  String _query = '';
+  void _edit([StudyFlow? flow]) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute(builder: (_) => StudyFlowEditor(studyFlow: flow)));
+
+  @override
+  Widget build(BuildContext context) {
+    final flowsAsync = ref.watch(studyFlowNotifierProvider);
+    final colors = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      body: flowsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.cloud_off_outlined,
+                size: 40,
+                color: colors.onSurfaceVariant,
+              ),
+              const SizedBox(height: 16),
+              const Text('Não foi possível carregar seus fluxos.'),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () => ref
+                    .read(studyFlowNotifierProvider.notifier)
+                    .loadStudyFlows(),
+                child: const Text('Tentar novamente'),
+              ),
+            ],
+          ),
+        ),
+        data: (flows) {
+          final query = CategoryCatalogService.normalize(_query);
+          final visible = query.isEmpty
+              ? flows
+              : flows.where((flow) {
+                  final text = CategoryCatalogService.normalize(
+                    '${flow.name} ${flow.description} ${flow.subcategory ?? ''} ${flow.topic ?? ''}',
+                  );
+                  return text.contains(query);
+                }).toList();
+          final pref = ref.watch(appPreferencesProvider);
+          final totalExercises = flows
+              .expand((f) => f.exerciseIds)
+              .toSet()
+              .length;
+          final totalFlashcards = flows
+              .expand((f) => f.flashcardIds)
+              .toSet()
+              .length;
+          final categories =
+              ref.watch(categoryCatalogProvider).asData?.value ??
+              Category.allCategories;
+          final categoryMap = {for (final c in categories) c.id: c};
+
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final roomy = constraints.maxWidth > 680;
+              final isGrid =
+                  pref.studyFlowsView == StudyFlowsViewMode.grid ||
+                  (pref.studyFlowsView == StudyFlowsViewMode.auto &&
+                      (visible.length >= 4 || (roomy && visible.length >= 2)));
+              final sideGutter = roomy ? 32.0 : 18.0;
+              final centeredGutter = (constraints.maxWidth - 1080) / 2;
+              final padding = centeredGutter > sideGutter
+                  ? centeredGutter
+                  : sideGutter;
+              return CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(padding, 24, padding, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: LibraryViewport(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            LayoutBuilder(
+                              builder: (context, c) {
+                                final heading = Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Seus estudos',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.headlineLarge,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Escolha um tema e continue de onde parou.',
+                                      style: TextStyle(
+                                        color: colors.onSurfaceVariant,
+                                        fontSize: 13.5,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                                final actions = Wrap(
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    LevelStatus(
+                                      compact: true,
+                                      onTap:
+                                          widget.onShowLevels ??
+                                          () => Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (_) => const Levels(),
+                                            ),
+                                          ),
+                                    ),
+                                    FilledButton.icon(
+                                      onPressed: () => _edit(),
+                                      icon: const Icon(
+                                        Icons.add_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Nova trilha'),
+                                    ),
+                                  ],
+                                );
+                                return c.maxWidth >= 640 &&
+                                        MediaQuery.textScalerOf(
+                                              context,
+                                            ).scale(14) <
+                                            21
+                                    ? Row(
+                                        children: [
+                                          Expanded(child: heading),
+                                          const SizedBox(width: 16),
+                                          actions,
+                                        ],
+                                      )
+                                    : Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          heading,
+                                          const SizedBox(height: 14),
+                                          actions,
+                                        ],
+                                      );
+                              },
+                            ),
+                            const SizedBox(height: 16),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextField(
+                                    onChanged: (value) =>
+                                        setState(() => _query = value),
+                                    decoration: const InputDecoration(
+                                      hintText: 'Buscar trilhas',
+                                      prefixIcon: Icon(
+                                        Icons.search_rounded,
+                                        size: 20,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                SegmentedButton<StudyFlowsViewMode>(
+                                  showSelectedIcon: false,
+                                  segments: const [
+                                    ButtonSegment(
+                                      value: StudyFlowsViewMode.list,
+                                      icon: Icon(
+                                        Icons.view_agenda_outlined,
+                                        size: 18,
+                                      ),
+                                      tooltip: 'Visualização em Lista',
+                                    ),
+                                    ButtonSegment(
+                                      value: StudyFlowsViewMode.grid,
+                                      icon: Icon(
+                                        Icons.grid_view_rounded,
+                                        size: 18,
+                                      ),
+                                      tooltip: 'Visualização em Grade de Cards',
+                                    ),
+                                  ],
+                                  selected: {
+                                    isGrid
+                                        ? StudyFlowsViewMode.grid
+                                        : StudyFlowsViewMode.list,
+                                  },
+                                  onSelectionChanged: (set) {
+                                    ref
+                                        .read(appPreferencesProvider)
+                                        .update(viewMode: set.first);
+                                  },
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                LibraryTag(
+                                  '${flows.length} trilhas',
+                                  icon: Icons.folder_outlined,
+                                ),
+                                LibraryTag(
+                                  '$totalExercises exercícios',
+                                  icon: Icons.fact_check_outlined,
+                                ),
+                                LibraryTag(
+                                  '$totalFlashcards flashcards',
+                                  icon: Icons.style_outlined,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (visible.isEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(padding, 36, padding, 60),
+                        child: Center(
+                          child: Column(
+                            children: [
+                              Container(
+                                width: 56,
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  color: colors.surfaceContainerLow,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Icon(
+                                  Icons.auto_stories_outlined,
+                                  size: 28,
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                flows.isEmpty
+                                    ? 'Seu primeiro estudo começa com um tema.'
+                                    : 'Nenhum estudo encontrado.',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                flows.isEmpty
+                                    ? 'Comece com um tema que desperte sua curiosidade.'
+                                    : 'Tente outro nome ou tema.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (isGrid)
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(padding, 0, padding, 32),
+                      sliver: SliverGrid.builder(
+                        itemCount: visible.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 380,
+                              mainAxisExtent: 220,
+                              mainAxisSpacing: 14,
+                              crossAxisSpacing: 14,
+                            ),
+                        itemBuilder: (context, index) => _flowGridCard(
+                          visible[index],
+                          categoryMap[visible[index].categoryId],
+                        ),
+                      ),
+                    )
+                  else
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(padding, 0, padding, 32),
+                      sliver: SliverList.builder(
+                        itemCount: visible.length,
+                        itemBuilder: (context, index) => LibraryViewport(
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: _flowCard(
+                              visible[index],
+                              categoryMap[visible[index].categoryId],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _flowGridCard(StudyFlow flow, Category? category) {
+    final colors = Theme.of(context).colorScheme;
+    return RepaintBoundary(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _edit(flow),
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: colors.primaryContainer.withValues(alpha: .7),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: colors.primary.withValues(alpha: .2),
+                        ),
+                      ),
+                      child: category == null
+                          ? Icon(
+                              Icons.school_outlined,
+                              color: colors.primary,
+                              size: 22,
+                            )
+                          : Text(
+                              category.icon,
+                              style: const TextStyle(fontSize: 22),
+                            ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            flow.name,
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (flow.subcategory != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              flow.subcategory!,
+                              style: TextStyle(
+                                color: colors.primary,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    PopupMenuButton<String>(
+                      tooltip: 'Opções do estudo',
+                      icon: Icon(
+                        Icons.more_horiz_rounded,
+                        size: 18,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      padding: EdgeInsets.zero,
+                      onSelected: (value) {
+                        if (value == 'edit') {
+                          _edit(flow);
+                        } else {
+                          _delete(flow);
+                        }
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(value: 'edit', child: Text('Editar')),
+                        PopupMenuItem(value: 'delete', child: Text('Excluir')),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: Text(
+                    flow.description.trim().isNotEmpty
+                        ? flow.description
+                        : 'Toque para gerenciar e praticar este estudo.',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 12,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    _chip(
+                      Icons.fact_check_outlined,
+                      '${flow.exerciseIds.length} ex',
+                    ),
+                    _chip(
+                      Icons.style_outlined,
+                      '${flow.flashcardIds.length} cards',
+                    ),
+                    _chip(
+                      Icons.article_outlined,
+                      '${flow.summaryIds.length} res',
+                    ),
+                    if (flow.videoIds.isNotEmpty)
+                      _chip(
+                        Icons.play_circle_outline,
+                        '${flow.videoIds.length} vids',
+                      ),
+                    if (flow.level != null)
+                      _chip(Icons.stairs_outlined, flow.level!),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _flowCard(StudyFlow flow, Category? category) {
+    final colors = Theme.of(context).colorScheme;
+    return RepaintBoundary(
+      child: Card(
+        child: InkWell(
+          onTap: () => _edit(flow),
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: colors.primaryContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: category == null
+                          ? Icon(
+                              Icons.school_outlined,
+                              color: colors.primary,
+                              size: 22,
+                            )
+                          : Text(
+                              category.icon,
+                              style: const TextStyle(fontSize: 22),
+                            ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            flow.name,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          if (flow.subcategory != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              flow.subcategory!,
+                              style: TextStyle(
+                                color: colors.onSurfaceVariant,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    PopupMenuButton<String>(
+                      tooltip: 'Opções do estudo',
+                      icon: Icon(
+                        Icons.more_horiz_rounded,
+                        size: 20,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      onSelected: (value) {
+                        if (value == 'edit') {
+                          _edit(flow);
+                        } else {
+                          _delete(flow);
+                        }
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(value: 'edit', child: Text('Editar')),
+                        PopupMenuItem(value: 'delete', child: Text('Excluir')),
+                      ],
+                    ),
+                  ],
+                ),
+                if (flow.description.trim().isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    flow.description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    _chip(
+                      Icons.fact_check_outlined,
+                      '${flow.exerciseIds.length} exercícios',
+                    ),
+                    _chip(
+                      Icons.style_outlined,
+                      '${flow.flashcardIds.length} flashcards',
+                    ),
+                    _chip(
+                      Icons.article_outlined,
+                      '${flow.summaryIds.length} resumos',
+                    ),
+                    if (flow.videoIds.isNotEmpty)
+                      _chip(
+                        Icons.play_circle_outline,
+                        '${flow.videoIds.length} vídeos',
+                      ),
+                    if (flow.podcastIds.isNotEmpty)
+                      _chip(
+                        Icons.podcasts,
+                        '${flow.podcastIds.length} podcasts',
+                      ),
+                    if (flow.level != null)
+                      _chip(Icons.stairs_outlined, flow.level!),
+                    if (flow.language != null)
+                      _chip(Icons.language, flow.language!),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _chip(IconData icon, String label) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: .3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13.5, color: colors.onSurfaceVariant),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _delete(StudyFlow flow) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Excluir estudo?'),
+        content: Text(
+          'O fluxo “${flow.name}” e todo o conteúdo gerado (exercícios, flashcards, resumos e aulas vinculados) serão excluídos permanentemente.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            child: const Text('Excluir tudo'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await ref
+          .read(studyFlowNotifierProvider.notifier)
+          .deleteStudyFlow(flow.id!);
+      if (!mounted) return;
+
+      if (ref.read(selectedStudyFlowProvider) == flow.id) {
+        ref.read(selectedStudyFlowProvider.notifier).state = null;
+      }
+      await refreshStudyContent(ref, includeFiles: true);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'O estudo “${flow.name}” e seus conteúdos gerados foram excluídos.',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Não foi possível excluir: $e')));
+    }
+  }
+}

@@ -1,0 +1,253 @@
+name: LearnLoop - Multi-Platform Build & Release
+
+on:
+  push:
+    tags:
+      - 'v1.0.0' # Executa ao enviar tags no formato v1.0.0
+  workflow_dispatch: # Permite disparar manualmente na aba Actions
+
+jobs:
+  # ------------------------------------------------------
+  # 1. Android (APK) e Linux (.deb)
+  # ------------------------------------------------------
+  build-ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Instalar dependências para Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblldb-dev
+
+      - name: Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.47.8'
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+      # --- BUILD ANDROID (APK) ---
+      - name: Build do APK
+        run: flutter build apk --release
+
+      - name: Renomear APK
+        run: mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/LearnLoop.apk
+
+      - name: Upload do APK Android
+        uses: actions/upload-artifact@v4
+        with:
+          name: LearnLoop-Ubuntu
+          path: build/app/outputs/flutter-apk/LearnLoop.apk
+
+      - name: Build para Linux
+        run: flutter build linux --release
+
+      - name: Criar pacote Debian
+        run: |
+          version="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml)"
+          dpkg --validate-version "$version"
+          architecture="$(dpkg --print-architecture)"
+          bundle="build/linux/x64/release/bundle"
+          package_root="$(mktemp -d)"
+          test -x "$bundle/learnloop"
+
+          install -d "$package_root/DEBIAN" "$package_root/usr/lib/learnloop" \
+            "$package_root/usr/bin" "$package_root/usr/share/applications"
+          cp -a "$bundle/." "$package_root/usr/lib/learnloop/"
+          ln -s /usr/lib/learnloop/learnloop "$package_root/usr/bin/learnloop"
+          install -Dm644 assets/icons/learnloop_icon.png \
+            "$package_root/usr/share/pixmaps/learnloop.png"
+
+          cat > "$package_root/DEBIAN/control" <<EOF
+          Package: learnloop
+          Version: $version
+          Architecture: $architecture
+          Maintainer: AwesomeApps Oficial
+          Homepage: https://github.com/AwesomeApps-Oficial/LearnLoop
+          Section: education
+          Priority: optional
+          Depends: libc6, libgcc-s1, libstdc++6, libgtk-3-0t64 | libgtk-3-0, libsqlite3-0
+          Description: LearnLoop study workspace
+           Organize study flows, review flashcards, and practice exercises.
+          EOF
+
+          cat > "$package_root/usr/share/applications/learnloop.desktop" <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=LearnLoop
+          Exec=learnloop
+          Icon=learnloop
+          Terminal=false
+          Categories=Education;
+          EOF
+
+          dpkg-deb --root-owner-group --build "$package_root" LearnLoop.deb
+          dpkg-deb --info LearnLoop.deb
+
+      - name: Upload do pacote Debian
+        uses: actions/upload-artifact@v4
+        with:
+          name: LearnLoop-Linux-Deb
+          path: LearnLoop.deb
+          if-no-files-found: error
+
+  # ------------------------------------------------------
+  # 2. Windows Executável & Criador de Instalador .exe
+  # ------------------------------------------------------
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.47.8'
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Build do Windows
+        run: flutter build windows --release --obfuscate --split-debug-info=build/symbols
+
+      - name: Baixar e Instalar Inno Setup
+        run: |
+          choco install innosetup -y
+
+      - name: Gerar Instalador EXE (Inno Setup)
+        shell: powershell
+        run: |
+          # Criar script basico do Inno Setup via PowerShell
+          $issContent = @"
+          [Setup]
+          AppName=LearnLoop
+          AppVersion=1.0.0
+          DefaultDirName={autopf}\LearnLoop
+          DefaultGroupName=LearnLoop
+          OutputDir=.
+          OutputBaseFilename=LearnLoop-Setup
+          Compression=lzma
+          SolidCompression=yes
+
+          [Files]
+          Source: "build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+          [Icons]
+          Name: "{group}\LearnLoop"; Filename: "{app}\learnloop.exe"
+          "@
+          Set-Content -Path setup.iss -Value $issContent
+          ISCC.exe setup.iss
+
+      - name: Upload do Instalador EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: LearnLoop-Windows-Setup
+          path: LearnLoop-Setup.exe
+
+  # ------------------------------------------------------
+  # 3. macOS (Criar .dmg) e iOS (Criar .ipa)
+  # ------------------------------------------------------
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.47.8'
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Instalar Ferramenta create-dmg
+        run: brew install create-dmg
+
+      # --- BUILD MACOS (.DMG) ---
+      - name: Build para macOS
+        run: flutter build macos --release
+
+      - name: Criar imagem DMG para macOS
+        run: |
+          if [ -d "build/macos/Build/Products/Release/learnloop.app" ] && [ ! -d "build/macos/Build/Products/Release/LearnLoop.app" ]; then
+            mv "build/macos/Build/Products/Release/learnloop.app" "build/macos/Build/Products/Release/LearnLoop.app"
+          fi
+          create-dmg \
+            --volname "LearnLoop Installer" \
+            --volicon "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png" \
+            --window-pos 200 120 \
+            --window-size 800 400 \
+            --icon-size 100 \
+            --icon "LearnLoop.app" 200 190 \
+            --hide-extension "LearnLoop.app" \
+            --app-drop-link 600 190 \
+            "LearnLoop.dmg" \
+            "build/macos/Build/Products/Release/LearnLoop.app" || true
+
+      # --- BUILD IOS (.IPA) ---
+      - name: Build para iOS (Sem assinatura)
+        run: flutter build ios --release --no-codesign
+
+      - name: Empacotar estrutura Payload para gerar .IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/LearnLoop.app
+          zip -r LearnLoop.ipa Payload
+
+      - name: Upload dos Artefatos Apple
+        uses: actions/upload-artifact@v4
+        with:
+          name: LearnLoop-Apple
+          path: |
+            LearnLoop.dmg
+            LearnLoop.ipa
+
+  # ------------------------------------------------------
+  # 4. Job Unificado de Publicação nas Releases
+  # ------------------------------------------------------
+  publish-release:
+    needs: [build-ubuntu, build-windows, build-macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Baixar todos os artefatos
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Organizar arquivos com nome LearnLoop
+        run: |
+          mkdir -p release_assets
+          cp artifacts/LearnLoop-Ubuntu/LearnLoop.apk release_assets/LearnLoop.apk || true
+          cp artifacts/LearnLoop-Linux-Deb/LearnLoop.deb release_assets/LearnLoop.deb
+          cp artifacts/LearnLoop-Windows-Setup/LearnLoop-Setup.exe release_assets/LearnLoop-Setup.exe || true
+          cp artifacts/LearnLoop-Apple/LearnLoop.dmg release_assets/LearnLoop.dmg || true
+          cp artifacts/LearnLoop-Apple/LearnLoop.ipa release_assets/LearnLoop.ipa || true
+
+      - name: Criar GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "v1.0.0"
+          name: "LearnLoop V1.0.0 - Initial Release"
+          files: release_assets/*
+          generate_release_notes: true
+          overwrite: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
