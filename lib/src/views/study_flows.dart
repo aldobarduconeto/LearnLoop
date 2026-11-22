@@ -22,16 +22,46 @@ class StudyFlows extends ConsumerStatefulWidget {
 
 class _StudyFlowsState extends ConsumerState<StudyFlows> {
   static const _favoritesKey = 'study_flow_favorites_v1';
+  final _searchController = TextEditingController();
   String _query = '';
   Set<String> _favorites = {};
   AppSettings? _settings;
   bool _favoritesOnly = false;
   bool _savingFavorite = false;
+  List<StudyFlow>? _indexedFlows;
+  final _searchText = Map<StudyFlow, String>.identity();
+  int _totalExercises = 0;
+  int _totalFlashcards = 0;
+
+  void _updateFlowIndex(List<StudyFlow> flows) {
+    if (identical(_indexedFlows, flows)) return;
+    _indexedFlows = flows;
+    _searchText.clear();
+    _totalExercises = flows.expand((flow) => flow.exerciseIds).toSet().length;
+    _totalFlashcards = flows.expand((flow) => flow.flashcardIds).toSet().length;
+  }
+
+  bool _matchesQuery(StudyFlow flow) =>
+      _query.isEmpty ||
+      _searchText
+          .putIfAbsent(
+            flow,
+            () => CategoryCatalogService.normalize(
+              '${flow.name} ${flow.description} ${flow.subcategory ?? ''} ${flow.topic ?? ''}',
+            ),
+          )
+          .contains(_query);
 
   @override
   void initState() {
     super.initState();
     _loadFavorites();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadFavorites() async {
@@ -114,6 +144,9 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
   @override
   Widget build(BuildContext context) {
     final flowsAsync = ref.watch(studyFlowNotifierProvider);
+    final viewMode = ref.watch(
+      appPreferencesProvider.select((preferences) => preferences.studyFlowsView),
+    );
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -141,24 +174,13 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
           ),
         ),
         data: (flows) {
-          final query = CategoryCatalogService.normalize(_query);
-          final visible = flows.where((flow) {
-            if (_favoritesOnly && !_isFavorite(flow)) return false;
-            if (query.isEmpty) return true;
-            final text = CategoryCatalogService.normalize(
-              '${flow.name} ${flow.description} ${flow.subcategory ?? ''} ${flow.topic ?? ''}',
-            );
-            return text.contains(query);
-          }).toList();
-          final pref = ref.watch(appPreferencesProvider);
-          final totalExercises = flows
-              .expand((f) => f.exerciseIds)
-              .toSet()
-              .length;
-          final totalFlashcards = flows
-              .expand((f) => f.flashcardIds)
-              .toSet()
-              .length;
+          _updateFlowIndex(flows);
+          final visible = !_favoritesOnly && _query.isEmpty
+              ? flows
+              : flows.where((flow) {
+                  return (!_favoritesOnly || _isFavorite(flow)) &&
+                      _matchesQuery(flow);
+                }).toList();
           final categories =
               ref.watch(categoryCatalogProvider).asData?.value ??
               Category.allCategories;
@@ -168,8 +190,8 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
             builder: (context, constraints) {
               final roomy = constraints.maxWidth > 680;
               final isGrid =
-                  pref.studyFlowsView == StudyFlowsViewMode.grid ||
-                  (pref.studyFlowsView == StudyFlowsViewMode.auto &&
+                  viewMode == StudyFlowsViewMode.grid ||
+                  (viewMode == StudyFlowsViewMode.auto &&
                       (visible.length >= 4 || (roomy && visible.length >= 2)));
               final sideGutter = roomy ? 32.0 : 18.0;
               final centeredGutter = (constraints.maxWidth - 1080) / 2;
@@ -272,14 +294,33 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
                               children: [
                                 Expanded(
                                   child: TextField(
-                                    onChanged: (value) =>
-                                        setState(() => _query = value),
-                                    decoration: const InputDecoration(
-                                      hintText: 'Buscar trilhas',
-                                      prefixIcon: Icon(
+                                    controller: _searchController,
+                                    onChanged: (value) {
+                                      final query =
+                                          CategoryCatalogService.normalize(value);
+                                      if (query != _query) {
+                                        setState(() => _query = query);
+                                      }
+                                    },
+                                    decoration: InputDecoration(
+                                      hintText: 'Buscar trilhas...',
+                                      prefixIcon: const Icon(
                                         Icons.search_rounded,
                                         size: 20,
                                       ),
+                                      suffixIcon: _query.isNotEmpty
+                                          ? IconButton(
+                                              icon: const Icon(
+                                                Icons.close_rounded,
+                                                size: 18,
+                                              ),
+                                              tooltip: 'Limpar busca',
+                                              onPressed: () {
+                                                _searchController.clear();
+                                                setState(() => _query = '');
+                                              },
+                                            )
+                                          : null,
                                     ),
                                   ),
                                 ),
@@ -337,11 +378,11 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
                                   icon: Icons.folder_outlined,
                                 ),
                                 LibraryTag(
-                                  '$totalExercises exercícios',
+                                  '$_totalExercises exercícios',
                                   icon: Icons.fact_check_outlined,
                                 ),
                                 LibraryTag(
-                                  '$totalFlashcards flashcards',
+                                  '$_totalFlashcards flashcards',
                                   icon: Icons.style_outlined,
                                 ),
                               ],
@@ -450,53 +491,38 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
         elevation: dark ? 0 : 0.5,
         child: InkWell(
           onTap: () => _edit(flow),
-          borderRadius: BorderRadius.circular(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                height: 3,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      colors.primary,
-                      colors.primary.withValues(alpha: 0.35),
-                    ],
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(15),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 42,
-                            height: 42,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: colors.primary.withValues(alpha: dark ? .15 : .08),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: colors.primary.withValues(alpha: dark ? .30 : .20),
-                              ),
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: colors.primary.withValues(alpha: dark ? .15 : .08),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: colors.primary.withValues(alpha: dark ? .28 : .16),
+                        ),
+                      ),
+                      child: category == null
+                          ? Icon(
+                              Icons.school_rounded,
+                              color: colors.primary,
+                              size: 22,
+                            )
+                          : Text(
+                              category.icon,
+                              style: const TextStyle(fontSize: 22),
                             ),
-                            child: category == null
-                                ? Icon(
-                                    Icons.school_rounded,
-                                    color: colors.primary,
-                                    size: 22,
-                                  )
-                                : Text(
-                                    category.icon,
-                                    style: const TextStyle(fontSize: 22),
-                                  ),
-                          ),
-                          const SizedBox(width: 10),
+                    ),
+                    const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -602,10 +628,7 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
                   ),
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 
@@ -620,39 +643,25 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
         elevation: dark ? 0 : 0.5,
         child: InkWell(
           onTap: () => _edit(flow),
-          borderRadius: BorderRadius.circular(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                height: 3,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      colors.primary,
-                      colors.primary.withValues(alpha: 0.35),
-                    ],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: colors.primary.withValues(alpha: dark ? .15 : .08),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: colors.primary.withValues(alpha: dark ? .30 : .20),
-                            ),
-                          ),
+                    Container(
+                      width: 44,
+                      height: 44,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: colors.primary.withValues(alpha: dark ? .15 : .08),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: colors.primary.withValues(alpha: dark ? .28 : .16),
+                        ),
+                      ),
                           child: category == null
                               ? Icon(
                                   Icons.school_rounded,
@@ -767,10 +776,8 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
                   ],
                 ),
               ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
   }
 

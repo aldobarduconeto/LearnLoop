@@ -15,7 +15,7 @@ class HubSection {
   final bool filterByFlow;
 }
 
-/// Um seletor de seção moderno, elegante e limpo com abas estilizadas e carregamento sob demanda.
+/// Um seletor de seção moderno, elegante e clean com abas estilizadas em cápsula.
 class LearningHub extends StatefulWidget {
   const LearningHub({
     super.key,
@@ -34,22 +34,25 @@ class _LearningHubState extends State<LearningHub> {
   int _selected = 0;
   final _visited = <int>{0};
 
-  void _select(int value) => setState(() {
-        _selected = value;
-        _visited.add(value);
-      });
+  void _select(int value) {
+    if (value == _selected) return;
+    setState(() {
+      _selected = value;
+      _visited.add(value);
+    });
+  }
 
   Widget _buildTabBar(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3.5),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: dark ? 0.25 : 0.45),
+          color: colors.outlineVariant.withValues(alpha: dark ? 0.22 : 0.40),
           width: 1,
         ),
       ),
@@ -60,7 +63,7 @@ class _LearningHubState extends State<LearningHub> {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 0; i < widget.sections.length; i++) ...[
-              if (i > 0) const SizedBox(width: 4),
+              if (i > 0) const SizedBox(width: 3),
               _buildTabItem(context, i, colors, dark),
             ],
           ],
@@ -85,7 +88,7 @@ class _LearningHubState extends State<LearningHub> {
         borderRadius: BorderRadius.circular(10),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7.5),
           decoration: BoxDecoration(
             color: isSelected
                 ? (dark ? colors.surfaceContainerHighest : Colors.white)
@@ -94,7 +97,7 @@ class _LearningHubState extends State<LearningHub> {
             boxShadow: isSelected && !dark
                 ? [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
+                      color: Colors.black.withValues(alpha: 0.05),
                       blurRadius: 4,
                       offset: const Offset(0, 1),
                     ),
@@ -102,7 +105,7 @@ class _LearningHubState extends State<LearningHub> {
                 : null,
             border: isSelected && dark
                 ? Border.all(
-                    color: colors.outlineVariant.withValues(alpha: 0.4),
+                    color: colors.outlineVariant.withValues(alpha: 0.35),
                     width: 1,
                   )
                 : null,
@@ -112,15 +115,15 @@ class _LearningHubState extends State<LearningHub> {
             children: [
               Icon(
                 section.icon,
-                size: 17,
+                size: 16,
                 color: isSelected ? colors.primary : colors.onSurfaceVariant,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 7),
               Text(
                 section.label,
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   color: isSelected ? colors.onSurface : colors.onSurfaceVariant,
                 ),
               ),
@@ -136,7 +139,7 @@ class _LearningHubState extends State<LearningHub> {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final dividerColor = colors.outlineVariant.withValues(
-      alpha: dark ? 0.25 : 0.45,
+      alpha: dark ? 0.20 : 0.40,
     );
 
     return Column(
@@ -144,7 +147,7 @@ class _LearningHubState extends State<LearningHub> {
         Container(
           decoration: BoxDecoration(
             color: colors.surface,
-            border: Border(bottom: BorderSide(color: dividerColor)),
+            border: Border(bottom: BorderSide(color: dividerColor, width: 1)),
           ),
           child: Center(
             child: ConstrainedBox(
@@ -157,7 +160,7 @@ class _LearningHubState extends State<LearningHub> {
                   return Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 18,
-                      vertical: 10,
+                      vertical: 9,
                     ),
                     child: wide
                         ? Row(

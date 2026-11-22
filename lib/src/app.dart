@@ -29,15 +29,39 @@ class App extends ConsumerStatefulWidget {
   ConsumerState<App> createState() => AppState();
 }
 
+class _WorkspaceRouteObserver extends NavigatorObserver {
+  final showWorkspaceHeader = ValueNotifier(true);
+
+  @override
+  void didChangeTop(Route<dynamic> topRoute, Route<dynamic>? previousTopRoute) {
+    if (topRoute is! PageRoute<dynamic>) return;
+    final integrated = topRoute.isFirst;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (navigator?.mounted == true && topRoute.isActive) {
+        showWorkspaceHeader.value = integrated;
+      }
+    });
+  }
+}
+
 class AppState extends ConsumerState<App> with WidgetsBindingObserver {
+  static final _lightTheme = AppTheme.light();
+  static final _darkTheme = AppTheme.dark();
+  static final _oledTheme = AppTheme.dark(oled: true);
+
   int _index = 0;
   bool _checkedWelcome = false;
   final _visited = <int>{0};
   final _messenger = GlobalKey<ScaffoldMessengerState>();
-  void _select(int index) => setState(() {
-    _index = index;
-    _visited.add(index);
-  });
+  final _workspaceRoutes = _WorkspaceRouteObserver();
+  void _select(int index) {
+    if (index == _index) return;
+    setState(() {
+      _index = index;
+      _visited.add(index);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -47,10 +71,11 @@ class AppState extends ConsumerState<App> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _workspaceRoutes.showWorkspaceHeader.dispose();
     final muscle = ref.read(appPreferencesProvider).muscleMemory;
-    ref.read(learningProgressProvider).cleanOrResetExerciseSelections(
-          muscleMemory: muscle,
-        );
+    ref
+        .read(learningProgressProvider)
+        .cleanOrResetExerciseSelections(muscleMemory: muscle);
     super.dispose();
   }
 
@@ -62,9 +87,9 @@ class AppState extends ConsumerState<App> with WidgetsBindingObserver {
         state == AppLifecycleState.detached ||
         state == AppLifecycleState.hidden) {
       final muscle = ref.read(appPreferencesProvider).muscleMemory;
-      ref.read(learningProgressProvider).cleanOrResetExerciseSelections(
-            muscleMemory: muscle,
-          );
+      ref
+          .read(learningProgressProvider)
+          .cleanOrResetExerciseSelections(muscleMemory: muscle);
     }
   }
 
@@ -125,28 +150,44 @@ class AppState extends ConsumerState<App> with WidgetsBindingObserver {
     ) {
       if (previous != next) _refresh();
     });
-    final preferences = ref.watch(appPreferencesProvider);
-    final isOled = preferences.appTheme == AppThemeMode.oled;
+    final (appTheme, textScale, reduceMotion) = ref.watch(
+      appPreferencesProvider.select(
+        (p) => (p.appTheme, p.textScale, p.reduceMotion),
+      ),
+    );
     return MaterialApp(
       title: 'LearnLoop',
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: _messenger,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(oled: isOled),
-      themeMode: preferences.themeMode,
-      themeAnimationDuration: preferences.reduceMotion
+      navigatorObservers: usesDesktopWindowFrame
+          ? [_workspaceRoutes]
+          : const [],
+      theme: _lightTheme,
+      darkTheme: appTheme == AppThemeMode.oled ? _oledTheme : _darkTheme,
+      themeMode: appTheme.flutterThemeMode,
+      themeAnimationDuration: reduceMotion
           ? Duration.zero
           : const Duration(milliseconds: 200),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(
           textScaler: TextScaler.linear(
-            MediaQuery.textScalerOf(context).scale(1) * preferences.textScale,
+            MediaQuery.textScalerOf(context).scale(1) * textScale,
           ),
           disableAnimations:
-              preferences.reduceMotion ||
-              MediaQuery.of(context).disableAnimations,
+              reduceMotion || MediaQuery.of(context).disableAnimations,
         ),
-        child: DesktopWindowFrame.wrap(context, child),
+        child: usesDesktopWindowFrame
+            ? ValueListenableBuilder<bool>(
+                valueListenable: _workspaceRoutes.showWorkspaceHeader,
+                child: child,
+                builder: (context, integrated, navigator) =>
+                    DesktopWindowFrame.wrap(
+                      context,
+                      navigator,
+                      integrated: integrated,
+                    ),
+              )
+            : child!,
       ),
       home: Builder(
         builder: (context) {
@@ -163,16 +204,16 @@ class AppState extends ConsumerState<App> with WidgetsBindingObserver {
             visited: _visited,
             onSelect: _select,
             onAssistant: () => _select(4),
-            onSettings: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const Settings()),
-            ),
+            onSettings: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const Settings())),
             onLevels: () =>
                 _open(context, 'Níveis e conquistas', const Levels()),
             onStatistics: () => _select(3),
             onRefresh: _refresh,
-            onFocus: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const FocusSession()),
-            ),
+            onFocus: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const FocusSession())),
             pages: [
               StudyFlows(
                 onShowLevels: () =>

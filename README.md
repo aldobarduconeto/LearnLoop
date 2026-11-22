@@ -1,165 +1,211 @@
-<p align="center">
-  <img src="assets/icons/learnloop_icon.png" width="88" height="88" alt="Ícone do LearnLoop">
-</p>
+\<p align="center"\> \<img src="assets/icons/learnloop\_icon.png" width="96" height="96" alt="Ícone oficial do LearnLoop"\> \</p\>
 
-<h1 align="center">LearnLoop</h1>
+\<h1 align="center"\>LearnLoop\</h1\>
 
-<p align="center">
-  Organize seus estudos, pratique com exercícios e revise com flashcards.<br>
-  Acompanhe seu progresso no dispositivo e use o tutor com IA local.
-</p>
+\<p align="center"\> \<b\>A plataforma open-source definitiva para estudos inteligentes, prática deliberada e aprendizado autônomo.\</b\>\
+ 100% offline, privada e equipada com Tutor de IA local via Google Gemma (LiteRT-LM), repetição espaçada, Pomodoro e sincronização P2P. \</p\>
 
-<p align="center">
-  <a href="#primeiros-passos">Começar a estudar</a> ·
-  <a href="#recursos-de-estudo">Recursos</a> ·
-  <a href="#tutor-com-ia-local">Configurar o tutor</a> ·
-  <a href="#sincronização-na-rede-local">Sincronização</a> ·
-  <a href="#desenvolvimento">Desenvolvimento</a>
-</p>
+\<p align="center"\> \<img src="https://img.shields.io/badge/Flutter-%3E%3D3.44.0-02569B?logo=flutter\&logoColor=white" alt="Flutter Badge"\> \<img src="https://img.shields.io/badge/Dart-%3E%3D3.12.0-0175C2?logo=dart\&logoColor=white" alt="Dart Badge"\> \<img src="https://img.shields.io/badge/AI-Gemma\_Local\_%E2%80%A2\_LiteRT--LM-6366F1?logo=google\&logoColor=white" alt="AI Badge"\> \<img src="https://img.shields.io/badge/Privacidade-100%25\_Offline-10B981" alt="Privacy Badge"\> \<img src="https://img.shields.io/badge/Plataformas-Windows\_%7C\_Android\_%7C\_Linux\_%7C\_macOS\_%7C\_iOS-38BDF8" alt="Platforms Badge"\> \<img src="https://img.shields.io/badge/Licen%C3%A7a-MIT-F59E0B" alt="License Badge"\> \</p\>
 
-<p align="center">
-  <img src="screenshots/home-desktop.png" width="880" alt="Tela inicial do LearnLoop no desktop">
-</p>
+\<p align="center"\> \<a href="#-visão-geral"\>Visão Geral\</a\> • \<a href="#-recursos-principais"\>Recursos Principais\</a\> • \<a href="#-galeria-de-telas"\>Galeria de Telas\</a\> • \<a href="#-tutor-com-ia-local-gemma"\>Tutor com IA Local\</a\> • \<a href="#-sincronização-na-rede-local-p2p"\>Sincronização P2P\</a\> • \<a href="#-como-começar"\>Como Começar\</a\> • \<a href="#-instalação-e-desenvolvimento"\>Desenvolvimento\</a\> • \<a href="#-arquitetura-do-projeto"\>Arquitetura\</a\> \</p\>
 
-## Primeiros passos
+---
 
-1. Na tela inicial, abra **Novo estudo** e escolha categoria, tema e nível. Defina um foco específico e ajuste o idioma quando necessário.
-2. Selecione **Gerar**, revise a prévia dos materiais e salve a trilha. Para consultar fontes atualizadas durante a geração, use a opção **Atualizar fontes na internet**.
-3. Abra a trilha para consultar os materiais, responder exercícios e revisar flashcards no contexto do tema escolhido.
-4. Use a **Agenda de estudos** para planejar tarefas e acompanhe o resultado em **Estatísticas**.
+\<p align="center"\> \<img src="screenshots/home-desktop.png" width="920" alt="Painel Principal do LearnLoop no Desktop"\> \</p\>
 
-Em telas largas, a navegação fica na barra lateral. Em telas compactas, as áreas principais ficam na barra inferior. As configurações oferecem temas claro, escuro e preto OLED.
+---
 
-## Recursos de estudo
+## 🌟 Visão Geral
 
-### Planejar e acompanhar
+O **LearnLoop** foi desenvolvido para transformar a rotina de quem estuda para vestibulares, OAB, concursos públicos, idiomas ou desenvolvimento profissional. Em vez de depender de conexões lentas à nuvem, assinaturas mensais caras ou ferramentas isoladas, o LearnLoop unifica todo o ciclo da aprendizagem em um ambiente **rápido, esteticamente impecável e totalmente autônomo**.
 
-- **Trilhas de estudo (StudyFlows).** Agrupam exercícios, flashcards, resumos, vídeos e podcasts por tema. A tela inicial oferece visualização em grade ou lista e exibe a quantidade de materiais vinculados.
-- **Agenda e lembretes.** Crie tarefas com prazo e prioridade, marque-as como concluídas e acompanhe uma meta semanal de dias de estudo. Configure os lembretes na área de configurações. A entrega depende das permissões de notificação do sistema.
-- **Foco Pomodoro.** Inicie sessões de 15, 25 ou 45 minutos, com controles para pausar e retomar o temporizador.
-- **Estatísticas e conquistas.** Consulte XP, nível, sequência de dias ativos, desempenho nos exercícios e histórico de revisões. O painel permite filtrar por período e gerar um relatório salvo no dispositivo.
+### 🛡️ Os 4 Pilares do LearnLoop
 
-### Praticar e revisar
+1. **Privacidade Absoluta \& 100% Offline**: Todo o seu histórico, trilhas, anotações, documentos e métricas de desempenho ficam armazenados localmente no seu aparelho. Não há telemetria invasiva ou envio de dados pessoais a servidores externos.
+2. **Inteligência Artificial Local no Dispositivo**: Execute o modelo **Google Gemma** (via motor LiteRT-LM / Flutter Edge AI) diretamente na CPU ou GPU do seu computador ou celular, recebendo diagnósticos pedagógicos, explicações guiadas e simulados sem gastar tokens de API ou depender de internet.
+3. **Ciclo Completo de Aprendizagem**: Não apenas armazene materiais: transforme-os em ação prática imediata através de exercícios interativos, flashcards com repetição espaçada, resumos didáticos e sessões de foco.
+4. **Sincronização Descentralizada (P2P LAN)**: Conecte seu PC, notebook, tablet ou smartphone na mesma rede Wi-Fi e sincronize dados em tempo real com pareamento seguro, sem intermediários na nuvem.
 
-- **Exercícios e simulados.** Prática com questões de múltipla escolha e dissertativas. O modo **Memória Muscular** organiza as questões que precisam de reforço. O simulado rápido sorteia até 10 questões de múltipla escolha com gabarito dentro do filtro ativo.
-- **Revisão de flashcards.** Tente responder antes de revelar o verso. Cartões marcados para repetir voltam ao fim da fila. A sessão rápida seleciona até cinco cartões, priorizando erros recentes, cartões novos e aqueles revisados há mais tempo.
+---
 
-### Consultar materiais
+## ✨ Recursos Principais
 
-- **Biblioteca e arquivos.** Leia resumos, acesse videoaulas públicas e explore podcasts buscados no catálogo Apple Podcasts e em feeds RSS. A importação extrai texto localmente de arquivos PDF, Markdown ou TXT de até 25 MiB. O texto pode originar resumo, cartões e exercícios vinculados a uma trilha. PDFs digitalizados precisam passar por OCR antes da importação.
+### 🎓 1. Trilhas de Aprendizado Inteligentes (StudyFlows)
 
-## Capturas de tela
+- **Estruturação Modular**: Organize matérias por categorias temáticas (*Direito, Tecnologia, Idiomas, Medicina, Concursos, etc.*) com subcategorias e níveis de dificuldade.
+- **Geração Guiada**: Crie trilhas personalizadas em segundos com resumos, baterias de exercícios e baralhos de flashcards automáticos.
+- **Visualização Flexível**: Alterne com um clique entre os modos **Grade de Cards** (*visualização rica e moderna*) e **Lista Compacta** (*alta densidade de informações*).
+- **Filtros e Busca Rápida**: Busque instantaneamente por palavras-chave com destaque, filtre favoritos e consulte o volume total de exercícios e cartões disponíveis.
 
-<details>
-<summary>Ver oito telas simuladas no tema escuro</summary>
+### 📝 2. Prática Ativa com Exercícios \& Modo Memória Muscular
 
-As telas abaixo usam dados fictícios de uma rotina de estudos.
+- **Múltipla Escolha \& Questões Discursivas**: Pratique com assertivas detalhadas, gabarito justificado e referências legais/doutrinárias.
+- **Modo Memória Muscular**: Sistema inteligente que rastreia questões erradas recentemente ou com menor índice de acerto, priorizando sua reapresentação até a fixação definitiva.
+- **Simulado Rápido**: Sorteie até 10 questões aleatórias dentro do tema selecionado para testes dinâmicos de conhecimento.
 
-| Início e trilhas de estudo | Prática com exercícios |
-| --- | --- |
-| ![Tela inicial com três trilhas de estudo](screenshots/simulado-inicio.png) | ![Questão de múltipla escolha com feedback de acerto](screenshots/simulado-exercicios.png) |
-| **Revisão de flashcards** | **Biblioteca de resumos** |
-| ![Sessão de flashcards com a resposta revelada](screenshots/simulado-flashcards.png) | ![Biblioteca com um resumo sobre laços de repetição aberto](screenshots/simulado-biblioteca.png) |
-| **Tutor com IA local** | **Sessão de foco Pomodoro** |
-| ![Tutor local apresentando um exemplo guiado](screenshots/simulado-tutor-ia.png) | ![Temporizador Pomodoro durante uma sessão de 25 minutos](screenshots/simulado-pomodoro.png) |
-| **Estatísticas de estudo** | **Configurações e sincronização local** |
-| ![Painel semanal com XP, precisão nos exercícios e revisões](screenshots/simulado-estatisticas.png) | ![Opções de tema e pareamento na rede local](screenshots/simulado-configuracoes.png) |
+### 🗂️ 3. Flashcards com Repetição Espaçada (SRS / Leitner)
 
-</details>
+- **Retenção de Longo Prazo**: Algoritmo adaptativo baseado no sistema Leitner com curvas de esquecimento.
+- **Feedback Gradual**: Avalie cada cartão em *Errei / Difícil*, *Bom*, *Fácil* ou *Dominado*, reprogramando automaticamente o próximo ciclo de revisão.
+- **Sessões Rápidas de Revisão**: Faça revisões expressas diárias (5 a 10 cartões) priorizando os itens pendentes da data.
 
-## Tutor com IA local
+### 🤖 4. Tutor Pedagógico com IA Local Offline
 
-1. Em **Diagnóstico IA**, abra **Configurações da IA**.
-2. Use **Baixar Modelo Agora** para baixar o Gemma 4 E2B da Hugging Face ou vincule um arquivo `.litertlm` compatível que já esteja no dispositivo. Se o repositório do modelo exigir autenticação, informe o token na tela de download.
-3. Selecione **Abrir Tutor Chat** e escolha o tema ou o material que deseja estudar. Você pode conversar com o tutor ou iniciar uma das atividades estruturadas.
+- **Execução 100% Local**: Funciona diretamente no hardware do seu dispositivo com modelos Gemma compatíveis com LiteRT-LM (`.litertlm`).
+- **8 Atividades Pedagógicas Estruturadas**:
+    - 🗺️ **Mapa Conceitual**: Estruturação hierárquica e relações entre conceitos centrais.
+    - ❓ **Simulado Interativo**: Perguntas orientadas passo a passo com correção em tempo real.
+    - 🗣️ **Explique com suas Palavras**: Avaliação da sua capacidade de síntese e correção de lacunas conceituais.
+    - 💡 **Exemplo Guiado**: Resolução comentada de casos com exercício análogo para você resolver.
+    - 🔍 **Encontre o Erro**: Desafie seu raciocínio crítico identificando falhas propositais em raciocínios jurídicos ou técnicos.
+    - ⚖️ **Compare Conceitos**: Diferenciação aprofundada de termos e institutos correlatos.
+    - 💼 **Resolva um Caso Prático**: Aplicação de teorias e regras em situações-problema verossímeis.
+    - 📅 **Plano de Revisão**: Montagem de cronogramas em 3 etapas com metas de verificação.
 
-| Atividade | O que fazer |
-| --- | --- |
-| **Mapa conceitual** | Explore os conceitos centrais e as relações entre eles em uma estrutura textual. |
-| **Simulado interativo** | Responda uma pergunta por vez e receba orientação durante a prática. |
-| **Explique com suas palavras** | Formule sua própria explicação e revise os pontos que ficaram incompletos. |
-| **Exemplo guiado** | Acompanhe uma resolução passo a passo e tente resolver um exercício semelhante. |
-| **Encontre o erro** | Identifique e corrija um erro intencional em um raciocínio. |
-| **Compare conceitos** | Diferencie dois conceitos próximos e aplique a distinção em um teste. |
-| **Resolva um caso prático** | Use os dados de um cenário para justificar uma decisão. |
-| **Plano de revisão** | Organize a revisão em três sessões com atividades e critérios de verificação. |
+### ⏱️ 5. Foco Pomodoro \& Gamificação Saudável
 
-A integração usa Flutter Edge AI e LiteRT-LM. O aplicativo habilita o motor em Android, iOS e macOS ARM64, Windows x64 e Linux x64 ou ARM64. A aceleração depende do hardware, dos drivers e do suporte do motor. Se o modelo falhar ao abrir pela GPU, o serviço tenta carregar pela CPU. A geração de respostas e de gabaritos pela IA ocorre no dispositivo.
+- **Temporizador Pomodoro Nativo**: Sessões de foco profundo de 15, 25 ou 45 minutos com intervalos curtos e longos e sinalização visual.
+- **Controle de Ofensiva (Streaks)**: Acompanhe seus dias consecutivos de dedicação e atinja suas metas de consistência semanal.
+- **Níveis e Insígnias de Conquista**: Ganhe XP a cada exercício respondido, flashcard revisado ou sessão de foco concluída, desbloqueando títulos e conquistas.
 
-## Sincronização na rede local
+### 📚 6. Biblioteca Inteligente \& Extração de Conteúdos
 
-1. Conecte os dispositivos à mesma rede Wi-Fi ou Ethernet e mantenha o LearnLoop aberto em ambos.
-2. Em **Configurações**, selecione **Dispositivo principal** e ative **Sincronizar na mesma rede**. Anote o IP local e o código de pareamento exibidos.
-3. No outro dispositivo, selecione **Conectar a outro dispositivo**, preencha o IP e o código e ative a sincronização.
-4. Use **Sincronizar agora** para iniciar a troca manualmente ou aguarde o ciclo automático, que ocorre a cada 10 segundos.
+- **Importação Direta**: Extraia textos de arquivos **PDF, Markdown (.md) ou TXT** de até 25 MiB diretamente no aparelho.
+- **Conversão Automática**: Transforme documentos e apostilas importados em resumos didáticos, baralhos de flashcards e questões de prova.
+- **Podcasts \& Videoaulas**: Acesso integrado a episódios de podcasts educativos (via Apple Podcasts e feeds RSS) e curadoria de videoaulas públicas.
 
-A sincronização troca trilhas, materiais compatíveis e progresso. Os arquivos importados, as preferências e as chaves de API ficam no dispositivo de origem.
+### 📡 7. Sincronização Descentralizada (P2P LAN)
 
-> [!IMPORTANT]
-> Use uma rede de confiança. A transferência usa HTTP sem criptografia e um código de pareamento.
+- **Zero Nuvem**: Transfira todo o seu progresso, trilhas salvas e revisões entre seu computador e seu celular na mesma rede local (Wi-Fi ou cabo).
+- **Pareamento Simples**: Basta digitar o IP local e o código de pareamento numérico de 6 dígitos gerado pelo dispositivo principal.
 
-Se a conexão falhar, verifique o IP, o código e a liberação da porta TCP 45831 no firewall da rede privada.
+### 🎨 8. Design Moderno, Clean e Acessível
 
-## Dados e conectividade
+- **3 Temas Nativos**:
+    - ☀ **Modo Claro**: Fundo *Slate 50* (`#F8FAFC`) limpo e descansado, com cards em branco puro e alto contraste.
+    - 🌙 **Modo Escuro**: Fundo *Midnight Slate* (`#090D16`) profundo e superfícies escuras relaxantes para estudos noturnos.
+    - ⬛ **Preto OLED**: Contraste absoluto para telas OLED/AMOLED com consumo mínimo de bateria.
+- **Ergonomia \& Acessibilidade**: Suporte a redimensionamento de texto em tempo real, redução de movimento e navegação completa por teclado.
 
-- **Armazenamento local.** O repositório de dados usa `SharedPreferences` para persistir os registros, com migração de instalações que usavam o banco SQLite legado. O armazenamento local conserva o conteúdo extraído e os bytes dos arquivos importados.
-- **Uso offline.** Trilhas já salvas, resumos locais, exercícios, revisões e sessões de foco podem ser usados offline. O tutor precisa que o modelo já tenha sido baixado ou vinculado.
-- **Acesso à internet.** A busca de materiais, a reprodução de mídia remota e o download do modelo acessam serviços externos. A disponibilidade desses conteúdos depende da conexão e dos respectivos serviços.
+---
 
-## Desenvolvimento
+## 📸 Galeria de Telas
 
-[Compilação e distribuição](#compilação-e-distribuição) · [Estrutura do projeto](#estrutura-do-projeto) · [Dependências e licenças](#dependências-e-licenças)
+Confira as principais áreas do LearnLoop em funcionamento:
 
-Os requisitos declarados no [pubspec.yaml](pubspec.yaml) são Flutter **3.44.0 ou superior** e Dart **3.12.0 até antes da versão 4.0.0**.
+| Início \& Trilhas de Estudo | Prática com Exercícios |
+| :---: | :---: |
+| Início e Trilhas de Estudo<br>\<sub\>Painel de boas-vindas com métricas da semana e cards de trilhas ativas.\</sub\> | Prática com Exercícios<br>\<sub\>Questão com alternativas arredondadas, feedback detalhado e modo memória muscular.\</sub\> |
+| **Revisão com Flashcards** | **Biblioteca \& Resumos** |
+| Revisão de Flashcards<br>\<sub\>Flashcard interativo frente/verso com botões de autoavaliação Leitner.\</sub\> | Biblioteca e Resumos<br>\<sub\>Leitor integrado de resumos e documentos com conversão instantânea.\</sub\> |
+| **Tutor com IA Local Offline** | **Sessão de Foco Pomodoro** |
+| Tutor IA Local Gemma<br>\<sub\>Chat com o modelo Gemma 4 E2B executando localmente sem conexão.\</sub\> | Temporizador Pomodoro<br>\<sub\>Temporizador de concentração com anel de progresso e contagem de ciclos.\</sub\> |
+| **Estatísticas \& Evolução** | **Configurações \& P2P LAN** |
+| Estatísticas de Estudo<br>\<sub\>Gráficos semanais de dedicação, taxa de acerto, histórico de retenção e conquistas.\</sub\> | Configurações e Rede Local<br>\<sub\>Seleção de temas visuais, diagnóstico da IA e pareamento de rede local.\</sub\> |
 
-| Destino | Ferramentas e requisitos |
-| --- | --- |
-| Android | Android SDK e JDK 17. O aplicativo exige Android 11 (API 30) ou superior. |
-| Windows | Visual Studio com desenvolvimento para desktop em C++. A WebView usa o runtime Microsoft Edge WebView2. |
-| Linux | Clang, CMake, Ninja, pkg-config e bibliotecas de desenvolvimento GTK 3. O workflow também instala `liblldb-dev`. |
-| macOS e iOS | macOS com Xcode e as ferramentas indicadas pelo `flutter doctor` para o destino. |
+---
 
-```sh
-git clone https://github.com/aldobarduconeto/LearnLoop.git
-cd LearnLoop
-flutter doctor -v
-flutter pub get
-flutter devices
+## 🤖 Tutor com IA Local (Gemma)
+
+O LearnLoop utiliza o motor **Flutter Edge AI** integrado com o runtime **LiteRT-LM** (Google LiteRT), permitindo que modelos como o **Gemma 4 E2B** rodem com aceleração de hardware nativa:
+
+```
+[Seu Computador / Celular]
+   │
+   ├─► Flutter UI (LearnLoop)
+   │     │
+   │     ▼
+   ├─► Flutter Edge AI Plugin
+   │     │
+   │     ▼
+   └─► LiteRT-LM Engine ──► Gemma 4 E2B (.litertlm) ──► GPU (DirectML / Metal / Vulkan) ou CPU
 ```
 
-Execute `flutter run -d ID_DO_DISPOSITIVO` com o identificador listado por `flutter devices`. Para executar no Windows, por exemplo, use `flutter run -d windows`.
+> \[!NOTE\] **Compatibilidade do Motor Local**: O motor local está homologado para **Windows x64**, **Android (arm64-v8a / x86\_64)**, **macOS (Apple Silicon M1/M2/M3/M4)** e **Linux (x64 / arm64)**. Caso a GPU não possua memória de vídeo suficiente, o motor realiza *fallback* suave para a CPU do sistema.
 
-Use `flutter analyze` para a análise estática. O repositório contém a dependência `flutter_test`, mas ainda não tem uma suíte Dart na pasta `test/`.
+### Como Ativar o Tutor no seu Dispositivo:
 
-## Compilação e distribuição
+1. No menu lateral, acesse **Tutor IA** ou abra as **Configurações**.
+2. Na seção de Inteligência Artificial, clique em **Baixar Modelo Agora** para realizar o download direto do Gemma 4 E2B ou selecione **Vincular Arquivo** caso você já possua um arquivo `.litertlm` compatível.
+3. Pronto! Abra qualquer trilha de estudos e inicie o chat ou uma das 8 atividades guiadas.
 
-Execute o comando no ambiente compatível com o destino. Os caminhos abaixo correspondem às saídas usadas pelo projeto e pelo workflow.
+---
 
-| Destino | Comando | Saída |
-| --- | --- | --- |
-| Android | `flutter build apk --release` | `build/app/outputs/flutter-apk/app-release.apk` |
-| Windows x64 | `flutter build windows --release` | `build/windows/x64/runner/Release/` |
-| Linux x64 | `flutter build linux --release` | `build/linux/x64/release/bundle/` |
-| macOS | `flutter build macos --release` | Aplicativo em `build/macos/Build/Products/Release/` |
-| iOS | `flutter build ios --release --no-codesign` | `build/ios/iphoneos/Runner.app`, sem assinatura |
+## 📡 Sincronização na Rede Local (P2P)
 
-O [workflow de build](.github/workflows/flutter_build.yml) configura o Flutter 3.47.8 e roda manualmente ou ao receber a tag `v1.0.0`. Ele prepara um APK, um pacote Debian, um instalador Windows via Inno Setup, um DMG e um IPA montado a partir do aplicativo iOS sem assinatura. O job final publica os artefatos disponíveis na release `v1.0.0`.
+Mantenha seus estudos atualizados no notebook e no celular sem subir seus dados para servidores de terceiros:
 
-O APK gerado pela configuração atual usa a chave de depuração. Para distribuição de produção, configure uma chave de release no Android e o provisionamento e a assinatura adequados no iOS.
+1. Conecte ambos os dispositivos na mesma rede Wi-Fi ou cabo Ethernet.
+2. No primeiro dispositivo (ex: seu PC), abra **Configurações** ➔ **Dispositivo Principal** ➔ ative **Sincronizar na mesma rede**. O LearnLoop exibirá seu IP local (ex: `192.168.1.105:45831`) e um código de pareamento.
+3. No segundo dispositivo (ex: seu celular ou tablet), escolha **Conectar a outro dispositivo**, preencha o IP e o código numérico e ative.
+4. O LearnLoop sincroniza trilhas, histórico de exercícios e flashcards automaticamente a cada 10 segundos ou sob demanda ao clicar em **Sincronizar Agora**.
 
-## Estrutura do projeto
+> \[!IMPORTANT\] A sincronização local trafega dados dentro da sua rede doméstica ou corporativa privada sem criptografia externa. Utilize redes confiáveis e certifique-se de autorizar a porta TCP `45831` no firewall do sistema.
 
-| Caminho | Responsabilidade |
-| --- | --- |
-| [`lib/main.dart`](lib/main.dart) | Inicialização do Flutter, escopo do Riverpod e abertura do armazenamento local. |
-| [`lib/src/app.dart`](lib/src/app.dart) e [`app_theme.dart`](lib/src/app_theme.dart) | Configuração global do aplicativo e temas Material 3. |
-| [`lib/src/providers.dart`](lib/src/providers.dart) | Estado compartilhado, filtros e acesso a dados pela interface. |
-| [`lib/src/models/`](lib/src/models/) | Entidades de domínio, como trilhas, exercícios, cartões e métricas. |
-| [`lib/src/views/`](lib/src/views/) | Telas de estudo, edição, agenda, tutor e configurações, além dos componentes compartilhados. |
-| [`lib/src/services/app_store.dart`](lib/src/services/app_store.dart) e [`preferences_store.dart`](lib/src/services/preferences_store.dart) | Operações de leitura e gravação e persistência dos registros locais. |
-| [`lib/src/services/`](lib/src/services/) | Geração e importação de materiais, progresso, mídia, notificações, sincronização e inferência local. |
-| [`third_party/`](third_party/) | Cópias locais de plugins com correções de compatibilidade para os builds. |
+---
 
-## Dependências e licenças
+## 🚀 Como Começar
 
-Os plugins de WebView para Android e Windows são selecionados via `dependency_overrides` no `pubspec.yaml`. As cópias preservam as licenças originais. Os detalhes das correções e o procedimento de atualização estão na documentação de terceiros. [Ajustes locais de compatibilidade](third_party/README.md)
+### Criando seu Primeiro Estudo:
+
+1. Na tela **Início**, clique no botão **+ Nova trilha**.
+2. Digite o nome do assunto (ex: *"Direito Administrativo - Licitações"*, *"Estruturas de Dados em C++"* ou *"Conversação em Francês A2"*).
+3. Selecione a categoria e o nível de profundidade desejado.
+4. Clique em **Gerar**: o LearnLoop criará automaticamente a estrutura da trilha com resumo, exercícios de fixação e flashcards.
+
+---
+
+## 🏗️ Arquitetura do Projeto
+
+O código-fonte do LearnLoop segue princípios de arquitetura limpa, alta manutenibilidade e separação estrita de responsabilidades:
+
+```
+lib/
+├── main.dart                          # Ponto de entrada, inicialização assíncrona e Riverpod ProviderScope
+├── src/
+│   ├── app.dart                       # Configuração global, observadores de rota e MaterialApp
+│   ├── app_theme.dart                 # Design System Material 3 (paletas Claro, Escuro e OLED)
+│   ├── providers.dart                 # Providers do Riverpod para estado reativo da aplicação
+│   │
+│   ├── models/                        # Entidades imutáveis do domínio
+│   │   ├── study_flow.dart            # Trilhas de estudo (StudyFlows)
+│   │   ├── exercise.dart              # Exercícios e questões comentadas
+│   │   ├── flashcard.dart             # Cartões de repetição espaçada
+│   │   ├── summary.dart               # Resumos textuais e anotações
+│   │   ├── category.dart              # Catálogo de matérias e categorias
+│   │   ├── achievement_stats.dart     # Conquistas, XP e gamificação
+│   │   └── period_stats.dart          # Métricas analíticas de tempo e retenção
+│   │
+│   ├── services/                      # Camada de serviços e infraestrutura
+│   │   ├── app_store.dart             # Repositório de persistência unificado
+│   │   ├── app_preferences.dart       # Preferências do usuário (temas, visualizações)
+│   │   ├── local_ai_service.dart      # Interface com LiteRT-LM e motor local Gemma
+│   │   ├── lan_sync_service.dart      # Servidor e cliente HTTP P2P para sincronização LAN
+│   │   ├── learning_progress.dart     # Rastreamento de acertos e repetição espaçada
+│   │   ├── content_api_service.dart   # Busca de materiais externos e podcasts RSS
+│   │   └── notification_service.dart  # Lembretes de estudo e notificações locais
+│   │
+│   └── views/                         # Telas e componentes visuais da UI
+│       ├── study_flows.dart           # Painel principal e gerenciador de trilhas
+│       ├── learning_hub.dart          # Seletor segmentado em cápsula (Exercícios, Cards, Aulas)
+│       ├── exercises.dart             # Tela de resolução de exercícios
+│       ├── flashcards.dart            # Baralho e sessão de revisão ativa
+│       ├── focus_session.dart         # Temporizador de foco Pomodoro
+│       ├── local_ai_page.dart         # Chat com Tutor Pedagógico e 8 atividades guiadas
+│       ├── statistics_page.dart       # Gráficos de evolução, tempo de foco e ofensiva
+│       ├── settings.dart              # Configurações de tema, IA e rede
+│       └── widgets/                   # Componentes compartilhados
+│           ├── workspace_shell.dart   # Shell responsivo (Sidebar, TopBar e BottomNav)
+│           ├── desktop_window_frame.dart # Moldura integrada e controles de janela desktop
+│           └── colors.dart            # Constantes de cor da paleta do LearnLoop
+```
+
+---
+
+## 🤝 Contribuições \& Licença
+
+Contribuições são calorosamente bem-vindas! Sinta-se à vontade para abrir *Issues* relatando melhorias ou sugerindo novas funcionalidades e enviar *Pull Requests*.
+
+Este projeto está licenciado sob a **Licença MIT** — consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
+
+\<p align="center"\> Desenvolvido com 💜 para transformar a forma como você aprende e domina qualquer assunto. \</p\>

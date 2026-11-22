@@ -11,19 +11,65 @@ bool get usesDesktopWindowFrame =>
       _ => false,
     };
 
-class DesktopWindowFrame extends StatefulWidget {
-  const DesktopWindowFrame({super.key, required this.child});
+class DesktopWindowFrame extends StatelessWidget {
+  const DesktopWindowFrame({
+    super.key,
+    required this.child,
+    this.integrated = false,
+  });
 
   final Widget child;
+  final bool integrated;
 
-  static Widget wrap(BuildContext context, Widget? child) =>
-      usesDesktopWindowFrame ? DesktopWindowFrame(child: child!) : child!;
+  static Widget wrap(
+    BuildContext context,
+    Widget? child, {
+    bool integrated = false,
+  }) {
+    if (!usesDesktopWindowFrame) return child!;
+
+    // The window controls sit above the Navigator and need an overlay for tooltips.
+    return Overlay.wrap(
+      child: DesktopWindowFrame(child: child!, integrated: integrated),
+    );
+  }
 
   @override
-  State<DesktopWindowFrame> createState() => _DesktopWindowFrameState();
+  Widget build(BuildContext context) {
+    return VirtualWindowFrame(
+      child: Column(
+        children: [
+          if (integrated)
+            const SizedBox.shrink()
+          else
+            Material(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              child: const SizedBox(
+                height: 32,
+                child: Row(
+                  children: [
+                    Expanded(child: DragToMoveArea(child: SizedBox.expand())),
+                    DesktopWindowControls(),
+                    SizedBox(width: 6),
+                  ],
+                ),
+              ),
+            ),
+          Expanded(child: child),
+        ],
+      ),
+    );
+  }
 }
 
-class _DesktopWindowFrameState extends State<DesktopWindowFrame>
+class DesktopWindowControls extends StatefulWidget {
+  const DesktopWindowControls({super.key});
+
+  @override
+  State<DesktopWindowControls> createState() => _DesktopWindowControlsState();
+}
+
+class _DesktopWindowControlsState extends State<DesktopWindowControls>
     with WindowListener {
   bool _maximized = false;
   int _windowStateRevision = 0;
@@ -71,45 +117,22 @@ class _DesktopWindowFrameState extends State<DesktopWindowFrame>
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return VirtualWindowFrame(
-      child: Column(
-        children: [
-          Material(
-            color: colors.surfaceContainerLow,
-            child: SizedBox(
-              height: 32,
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: DragToMoveArea(child: SizedBox.expand()),
-                  ),
-                  _button(
-                    'Minimizar',
-                    Icons.remove_rounded,
-                    windowManager.minimize,
-                  ),
-                  _button(
-                    _maximized ? 'Restaurar tamanho' : 'Maximizar',
-                    _maximized
-                        ? Icons.filter_none_rounded
-                        : Icons.crop_square_rounded,
-                    _toggleMaximized,
-                  ),
-                  _button(
-                    'Fechar',
-                    Icons.close_rounded,
-                    windowManager.close,
-                    close: true,
-                  ),
-                  const SizedBox(width: 6),
-                ],
-              ),
-            ),
-          ),
-          Expanded(child: widget.child),
-        ],
-      ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _button('Minimizar', Icons.remove_rounded, windowManager.minimize),
+        _button(
+          _maximized ? 'Restaurar tamanho' : 'Maximizar',
+          _maximized ? Icons.filter_none_rounded : Icons.crop_square_rounded,
+          _toggleMaximized,
+        ),
+        _button(
+          'Fechar',
+          Icons.close_rounded,
+          windowManager.close,
+          close: true,
+        ),
+      ],
     );
   }
 
