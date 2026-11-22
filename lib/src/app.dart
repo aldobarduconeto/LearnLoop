@@ -21,6 +21,7 @@ import 'views/study_flows.dart';
 import 'views/settings.dart';
 import 'views/statistics_page.dart';
 import 'views/widgets/workspace_shell.dart';
+import 'views/widgets/desktop_window_frame.dart';
 
 class App extends ConsumerStatefulWidget {
   const App({super.key});
@@ -145,7 +146,7 @@ class AppState extends ConsumerState<App> with WidgetsBindingObserver {
               preferences.reduceMotion ||
               MediaQuery.of(context).disableAnimations,
         ),
-        child: child!,
+        child: DesktopWindowFrame.wrap(context, child),
       ),
       home: Builder(
         builder: (context) {

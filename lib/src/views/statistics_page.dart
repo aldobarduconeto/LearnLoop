@@ -146,12 +146,24 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
     required Color color,
   }) {
     final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: .35)),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: dark ? .35 : .6),
+        ),
+        boxShadow: dark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,10 +174,13 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: .15),
+                  color: color.withValues(alpha: dark ? .18 : .12),
                   borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: color.withValues(alpha: dark ? .35 : .25),
+                  ),
                 ),
-                child: Icon(icon, size: 20, color: color),
+                child: Icon(icon, size: 19, color: color),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -217,7 +232,7 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: colors.outlineVariant.withValues(alpha: .35)),
       ),
       child: Column(
@@ -269,8 +284,18 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
                             child: Container(
                               height: 70 * heightFactor,
                               decoration: BoxDecoration(
+                                gradient: hasActivity
+                                    ? LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          colors.primary,
+                                          colors.primary.withValues(alpha: 0.7),
+                                        ],
+                                      )
+                                    : null,
                                 color: hasActivity
-                                    ? colors.primary
+                                    ? null
                                     : colors.outlineVariant.withValues(alpha: .25),
                                 borderRadius: BorderRadius.circular(6),
                               ),

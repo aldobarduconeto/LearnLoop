@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../models/category.dart';
 import '../providers.dart';
 import '../services/app_settings.dart';
 import '../services/local_ai_service.dart';
@@ -130,11 +131,22 @@ class _LocalAiPageState extends ConsumerState<LocalAiPage> {
   int? _scope;
   bool _picked = false;
   String _key(int? id) => 'local_ai_chat:${id ?? 'all'}';
+
   @override
   void initState() {
     super.initState();
     _ai.initialize();
     _loadingHistory = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final currentFlowId = ref.read(selectedStudyFlowProvider);
+      final flows = ref.read(studyFlowsProvider).asData?.value ?? [];
+      if (currentFlowId != null && flows.any((f) => f.id == currentFlowId)) {
+        _selectFlow(currentFlowId);
+      } else if (flows.isNotEmpty && flows.first.id != null) {
+        _selectFlow(flows.first.id!);
+      }
+    });
   }
 
   void _selectFlow(int id) {
@@ -154,76 +166,306 @@ class _LocalAiPageState extends ConsumerState<LocalAiPage> {
     _error = null;
   });
 
+  Future<void> _confirmClearConversation() async {
+    if (_sending || !_picked) return;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Limpar conversa deste workspace?'),
+        content: const Text(
+          'Apenas o histórico de conversa deste workspace será apagado. Seus materiais, resumos e exercícios não serão afetados.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Limpar'),
+          ),
+        ],
+      ),
+    );
+    if (yes == true) {
+      try {
+        await _save(_scope, []);
+        if (mounted) setState(() => _messages = []);
+      } catch (_) {
+        if (mounted) {
+          setState(() => _error = 'Não foi possível limpar a conversa.');
+        }
+      }
+    }
+  }
+
   List<Widget> _flowSection(ColorScheme colors) {
     final flows = ref.watch(studyFlowsProvider).asData?.value ?? [];
     if (_picked) {
       final chosen = flows.where((f) => f.id == _scope).firstOrNull;
+      final topicTag = [
+        if (chosen?.categoryId != null) chosen!.categoryId!,
+        if (chosen?.subcategory != null && chosen!.subcategory != chosen?.categoryId)
+          chosen!.subcategory!,
+        if (chosen?.topic != null && chosen!.topic!.trim().isNotEmpty)
+          chosen!.topic!.trim(),
+      ].join(' • ');
+
       return [
-        Row(
-          children: [
-            Icon(Icons.folder_outlined, size: 18, color: colors.primary),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Conversando sobre: ${chosen?.name ?? 'estudo selecionado'}',
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+        Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.6),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.folder_special_rounded,
+                      size: 20,
+                      color: colors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                chosen?.name ?? 'Workspace de Estudo',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14.5,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.primaryContainer.withValues(alpha: 0.7),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.lock_outline_rounded,
+                                    size: 11,
+                                    color: colors.onPrimaryContainer,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    'Workspace Isolado',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      color: colors.onPrimaryContainer,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (topicTag.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              topicTag,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: colors.onSurfaceVariant,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuButton<int>(
+                    tooltip: 'Mudar workspace',
+                    icon: Icon(Icons.swap_horiz_rounded, color: colors.primary),
+                    onSelected: (id) => _selectFlow(id),
+                    itemBuilder: (context) => [
+                      for (final flow in flows)
+                        if (flow.id != null)
+                          PopupMenuItem(
+                            value: flow.id,
+                            child: Row(
+                              children: [
+                                Icon(
+                                  flow.id == _scope
+                                      ? Icons.check_circle_rounded
+                                      : Icons.folder_outlined,
+                                  size: 18,
+                                  color: flow.id == _scope
+                                      ? colors.primary
+                                      : colors.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    flow.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontWeight: flow.id == _scope
+                                          ? FontWeight.w700
+                                          : FontWeight.normal,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                    ],
+                  ),
+                  IconButton(
+                    tooltip: 'Limpar conversa deste workspace',
+                    icon: Icon(
+                      Icons.delete_sweep_outlined,
+                      size: 20,
+                      color: colors.outline,
+                    ),
+                    onPressed: _sending ? null : _confirmClearConversation,
+                  ),
+                ],
               ),
-            ),
-            TextButton.icon(
-              onPressed: _sending ? null : _changeFlow,
-              icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-              label: const Text('Trocar estudo'),
-            ),
-          ],
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Icon(
+                    Icons.auto_awesome,
+                    size: 13,
+                    color: colors.primary.withValues(alpha: 0.8),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'IA calibrada exclusivamente com os resumos e exercícios deste tema.',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: colors.onSurfaceVariant.withValues(alpha: 0.9),
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ];
     }
     return [
-      Text(
-        'Escolha o estudo para conversar',
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const SizedBox(height: 4),
-      Text(
-        'O chat será liberado depois que você selecionar um estudo. A IA responde usando apenas o conteúdo dele.',
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: colors.onSurfaceVariant,
-        ),
-      ),
-      const SizedBox(height: 12),
-      if (flows.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Center(
-            child: Text(
-              'Você ainda não tem estudos. Crie um estudo para conversar com o tutor.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: colors.onSurfaceVariant),
+      LiquidGlassCard(
+        accent: colors.primary,
+        borderRadius: 18,
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: colors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(Icons.hub_outlined, color: colors.primary, size: 24),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Selecione o Workspace de Estudo',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'A IA isola o contexto e usa apenas os materiais do tema selecionado para evitar contaminação.',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ),
-        )
-      else
-        for (final flow in flows)
-          if (flow.id != null)
-            Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                leading: const Icon(Icons.folder_outlined),
-                title: Text(flow.name, overflow: TextOverflow.ellipsis),
-                subtitle: flow.description.trim().isEmpty
-                    ? null
-                    : Text(
-                        flow.description,
+            const SizedBox(height: 16),
+            if (flows.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                child: Center(
+                  child: Text(
+                    'Você ainda não tem workspaces de estudo. Crie um para conversar com o tutor.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: colors.onSurfaceVariant),
+                  ),
+                ),
+              )
+            else
+              for (final flow in flows)
+                if (flow.id != null)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainerHighest.withValues(alpha: 0.4),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: colors.outlineVariant.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      leading: Icon(Icons.folder_outlined, color: colors.primary),
+                      title: Text(
+                        flow.name,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        flow.subcategory ?? flow.categoryId ?? flow.description,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => _selectFlow(flow.id!),
-              ),
-            ),
+                      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                      onTap: () => _selectFlow(flow.id!),
+                    ),
+                  ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
     ];
   }
 
@@ -418,9 +660,19 @@ class _LocalAiPageState extends ConsumerState<LocalAiPage> {
   @override
   Widget build(BuildContext context) {
     ref.listen(selectedStudyFlowProvider, (_, next) {
-      if (!_sending && _picked && next != null && next != _scope) {
-        setState(() => _loadingHistory = true);
-        _loadHistory(next);
+      if (!_sending && next != null && next != _scope) {
+        _selectFlow(next);
+      }
+    });
+    ref.listen(studyFlowsProvider, (_, next) {
+      if (!_picked && next.asData?.value != null && next.asData!.value.isNotEmpty) {
+        final currentFlowId = ref.read(selectedStudyFlowProvider);
+        final flows = next.asData!.value;
+        if (currentFlowId != null && flows.any((f) => f.id == currentFlowId)) {
+          _selectFlow(currentFlowId);
+        } else if (flows.isNotEmpty && flows.first.id != null) {
+          _selectFlow(flows.first.id!);
+        }
       }
     });
     final colors = Theme.of(context).colorScheme;
@@ -452,41 +704,7 @@ class _LocalAiPageState extends ConsumerState<LocalAiPage> {
           ),
           IconButton(
             tooltip: 'Limpar conversa',
-            onPressed: _sending || !_picked
-                ? null
-                : () async {
-                    final yes = await showDialog<bool>(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: const Text('Limpar esta conversa?'),
-                        content: const Text(
-                          'Apenas o histórico deste estudo será apagado.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context, false),
-                            child: const Text('Cancelar'),
-                          ),
-                          FilledButton(
-                            onPressed: () => Navigator.pop(context, true),
-                            child: const Text('Limpar'),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (yes == true) {
-                      try {
-                        await _save(_scope, []);
-                        if (mounted) setState(() => _messages = []);
-                      } catch (_) {
-                        if (mounted)
-                          setState(
-                            () =>
-                                _error = 'Não foi possível limpar a conversa.',
-                          );
-                      }
-                    }
-                  },
+            onPressed: _sending || !_picked ? null : _confirmClearConversation,
             icon: const Icon(Icons.delete_sweep_outlined),
           ),
         ],

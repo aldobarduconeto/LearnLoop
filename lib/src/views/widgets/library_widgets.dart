@@ -13,12 +13,12 @@ class LibraryTag extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: tint.withValues(alpha: dark ? .14 : .08),
-        borderRadius: BorderRadius.circular(16),
+        color: tint.withValues(alpha: dark ? .15 : .08),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: tint.withValues(alpha: dark ? .28 : .18),
+          color: tint.withValues(alpha: dark ? .32 : .20),
           width: 1.0,
         ),
       ),
@@ -51,7 +51,7 @@ class LiquidGlassCard extends StatelessWidget {
     required this.child,
     this.onTap,
     this.accent,
-    this.borderRadius = 16,
+    this.borderRadius = 18,
     this.padding,
     this.margin = EdgeInsets.zero,
   });
@@ -70,13 +70,15 @@ class LiquidGlassCard extends StatelessWidget {
     final corners = BorderRadius.circular(borderRadius);
     final content = Padding(padding: padding ?? EdgeInsets.zero, child: child);
 
-    final borderColor = accent?.withValues(alpha: .30) ??
-        colors.outlineVariant.withValues(alpha: dark ? .25 : .45);
+    final borderColor = accent?.withValues(alpha: .35) ??
+        colors.outlineVariant.withValues(alpha: dark ? .28 : .55);
 
     return Padding(
       padding: margin,
       child: Material(
         color: colors.surface,
+        elevation: dark ? 0 : 0.5,
+        shadowColor: const Color(0x0A000000),
         shape: RoundedRectangleBorder(
           borderRadius: corners,
           side: BorderSide(color: borderColor, width: 1.0),
@@ -101,7 +103,7 @@ class LibraryCard extends StatelessWidget {
     return LiquidGlassCard(
       accent: accent,
       onTap: onTap,
-      borderRadius: 16,
+      borderRadius: 18,
       child: child,
     );
   }
@@ -156,17 +158,21 @@ class AnswerOption extends StatelessWidget {
         : colors.secondary;
 
     final optionBg = highlighted
-        ? tint.withValues(alpha: dark ? .14 : .08)
+        ? tint.withValues(alpha: dark ? .15 : .09)
         : (dark
             ? colors.surfaceContainerLow
             : Colors.white);
 
     final optionBorder = highlighted
-        ? tint.withValues(alpha: dark ? .55 : .45)
-        : colors.outlineVariant.withValues(alpha: dark ? .22 : .40);
+        ? tint.withValues(alpha: dark ? .60 : .50)
+        : (selected
+            ? colors.primary.withValues(alpha: 0.5)
+            : colors.outlineVariant.withValues(alpha: dark ? .25 : .45));
+
+    final letter = index < 26 ? String.fromCharCode(65 + index) : '${index + 1}';
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 9),
       child: RepaintBoundary(
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -175,17 +181,25 @@ class AnswerOption extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: optionBorder,
-              width: highlighted ? 1.3 : 1.0,
+              width: (highlighted || selected) ? 1.4 : 1.0,
             ),
             boxShadow: highlighted
                 ? [
                     BoxShadow(
-                      color: tint.withValues(alpha: dark ? .20 : .12),
+                      color: tint.withValues(alpha: dark ? .22 : .14),
                       blurRadius: 10,
                       offset: const Offset(0, 2),
                     ),
                   ]
-                : null,
+                : (dark
+                    ? null
+                    : [
+                        const BoxShadow(
+                          color: Color(0x06000000),
+                          blurRadius: 4,
+                          offset: Offset(0, 1),
+                        ),
+                      ]),
           ),
           clipBehavior: Clip.antiAlias,
           child: Material(
@@ -204,55 +218,63 @@ class AnswerOption extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        width: 26,
-                        height: 26,
+                        width: 28,
+                        height: 28,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: highlighted
-                              ? tint.withValues(alpha: dark ? .22 : .14)
+                              ? tint.withValues(alpha: dark ? .25 : .16)
                               : colors.surfaceContainerHighest.withValues(
-                                  alpha: dark ? .35 : .6,
+                                  alpha: dark ? .45 : .7,
                                 ),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: highlighted
-                                ? tint.withValues(alpha: .4)
+                                ? tint.withValues(alpha: .45)
                                 : colors.outlineVariant.withValues(
-                                    alpha: dark ? .25 : .4,
+                                    alpha: dark ? .28 : .45,
                                   ),
                             width: 1,
                           ),
                         ),
                         child: answered && correct
-                            ? Icon(Icons.check_rounded, size: 16, color: tint)
+                            ? Icon(Icons.check_rounded, size: 17, color: tint)
                             : Text(
-                                '${index + 1}',
+                                letter,
                                 style: TextStyle(
-                                  fontSize: 12.5,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: highlighted
                                       ? tint
-                                      : colors.onSurfaceVariant,
+                                      : (selected
+                                          ? colors.primary
+                                          : colors.onSurfaceVariant),
                                 ),
                               ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
-                          text,
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                height: 1.45,
-                                fontWeight: highlighted
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                              ),
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                            text,
+                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                  height: 1.45,
+                                  fontWeight: highlighted
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                ),
+                          ),
                         ),
                       ),
                       if (answered && selected && !correct)
-                        Icon(
-                          Icons.close_rounded,
-                          size: 18,
-                          color: colors.error,
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: colors.error,
+                          ),
                         ),
                     ],
                   ),
@@ -327,8 +349,8 @@ class LibraryEmblem extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: color.withValues(alpha: .10),
-          border: Border.all(color: color.withValues(alpha: .18)),
+          color: color.withValues(alpha: .12),
+          border: Border.all(color: color.withValues(alpha: .22)),
         ),
         child: Icon(icon, color: color, size: size * .46),
       );

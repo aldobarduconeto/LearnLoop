@@ -6,9 +6,11 @@ class LevelStatus extends ConsumerWidget {
   const LevelStatus({super.key, required this.onTap, this.compact = false});
   final VoidCallback onTap;
   final bool compact;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final status = ref.watch(
       learningProgressProvider.select(
         (p) => (
@@ -24,27 +26,107 @@ class LevelStatus extends ConsumerWidget {
         ),
       ),
     );
+
     if (compact) {
-      final label = !status.ready
-          ? 'Carregando...'
-          : status.failed
-          ? 'Níveis'
-          : 'Nv. ${status.level} · ${status.xp} XP';
+      final ready = status.ready && !status.failed;
       return Tooltip(
-        message: status.ready && !status.failed
-            ? 'Nível ${status.level} · ${status.xp} XP. Ver níveis e pontuação'
-            : '$label. Ver níveis e pontuação',
-        child: OutlinedButton.icon(
-          onPressed: onTap,
-          icon: Icon(
-            Icons.workspace_premium_outlined,
-            size: 18,
-            color: colors.primary,
-          ),
-          label: Text(label),
-          style: OutlinedButton.styleFrom(
-            visualDensity: VisualDensity.compact,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        message: ready
+            ? 'Nível ${status.level} (${status.title}) · ${status.xp} XP · Sequência de ${status.streak} dias. Toque para ver conquistas.'
+            : 'Ver níveis e pontuação',
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(20),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: dark ? 0.12 : 0.08),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: colors.primary.withValues(alpha: dark ? 0.35 : 0.25),
+                  width: 1.0,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 20,
+                    height: 20,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.20),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.workspace_premium_rounded,
+                      size: 13,
+                      color: Color(0xFFF59E0B),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    ready ? 'Nv. ${status.level}' : 'Níveis',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: colors.primary,
+                    ),
+                  ),
+                  if (ready) ...[
+                    Text(
+                      ' · ',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: colors.onSurfaceVariant.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    Text(
+                      '${status.xp} XP',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    if (status.streak > 0) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF97316).withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                              '🔥',
+                              style: TextStyle(fontSize: 10),
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              '${status.streak}',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFFEA580C),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       );
@@ -52,77 +134,126 @@ class LevelStatus extends ConsumerWidget {
 
     // Sidebar / expanded layout.
     final ready = status.ready && !status.failed;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: colors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: colors.outlineVariant.withValues(alpha: .4),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: dark ? 0.35 : 0.6),
+              width: 1.0,
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.workspace_premium_outlined,
-                  size: 20,
-                  color: colors.primary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    ready
-                        ? 'Nível ${status.level} · ${status.title}'
-                        : status.failed
-                        ? 'Níveis indisponíveis'
-                        : 'Carregando nível',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          const Color(0xFFF59E0B).withValues(alpha: 0.25),
+                          colors.primary.withValues(alpha: 0.25),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    child: const Icon(
+                      Icons.workspace_premium_rounded,
+                      size: 18,
+                      color: Color(0xFFF59E0B),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ready
+                              ? 'Nível ${status.level} · ${status.title}'
+                              : status.failed
+                              ? 'Níveis indisponíveis'
+                              : 'Carregando nível…',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (ready)
+                          Text(
+                            '${status.xp} XP total',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ],
+              ),
+              if (ready) ...[
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: status.fraction,
+                    minHeight: 6,
+                    backgroundColor:
+                        colors.outlineVariant.withValues(alpha: .25),
+                    color: colors.primary,
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: colors.onSurfaceVariant,
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Faltam ${status.remaining} XP p/ Nv. ${status.level + 1}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: colors.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    if (status.streak > 0)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('🔥', style: TextStyle(fontSize: 11)),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${status.streak}d seguidos',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFFEA580C),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
                 ),
               ],
-            ),
-            if (ready) ...[
-              const SizedBox(height: 6),
-              Text(
-                'Hoje: ${status.today}/5 itens · Sequência: ${status.streak} dias',
-                style: TextStyle(fontSize: 12.5, color: colors.onSurfaceVariant),
-              ),
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: status.fraction,
-                  minHeight: 5,
-                  backgroundColor: colors.outlineVariant.withValues(alpha: .25),
-                  color: colors.primary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '${status.xp} XP · faltam ${status.remaining} XP para o nível ${status.level + 1}',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );

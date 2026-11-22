@@ -3,9 +3,18 @@ import 'src/services/app_store.dart';
 import 'package:flutter/material.dart';
 import 'src/services/app_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:window_manager/window_manager.dart';
+import 'src/views/widgets/desktop_window_frame.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (usesDesktopWindowFrame) {
+    await windowManager.ensureInitialized();
+    await windowManager.setTitleBarStyle(
+      TitleBarStyle.hidden,
+      windowButtonVisibility: false,
+    );
+  }
 
   runApp(const ProviderScope(child: AppBootstrap()));
 }
@@ -31,12 +40,16 @@ class _AppBootstrapState extends State<AppBootstrap> {
       future: _databaseReady,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const MaterialApp(
-            home: Scaffold(body: Center(child: CircularProgressIndicator())),
+          return MaterialApp(
+            builder: DesktopWindowFrame.wrap,
+            home: const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            ),
           );
         }
         if (snapshot.hasError) {
           return MaterialApp(
+            builder: DesktopWindowFrame.wrap,
             home: Scaffold(
               body: Center(
                 child: Padding(

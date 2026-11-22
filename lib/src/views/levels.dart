@@ -43,45 +43,91 @@ class Levels extends ConsumerWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.workspace_premium,
-                        size: 44,
-                        color: colors.primary,
+                      Row(
+                        children: [
+                          Container(
+                            width: 50,
+                            height: 50,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  const Color(0xFFF59E0B).withValues(alpha: 0.25),
+                                  colors.primary.withValues(alpha: 0.20),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const Icon(
+                              Icons.workspace_premium_rounded,
+                              size: 30,
+                              color: Color(0xFFF59E0B),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Nível ${stats.level} · ${stats.title}',
+                                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${stats.xp} XP conquistados · faltam ${stats.remaining} XP para o nível ${stats.level + 1} (${AchievementStats.titleFor(stats.level + 1)})',
+                                  style: TextStyle(
+                                    color: colors.onSurfaceVariant,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Nível ${stats.level} · ${stats.title}',
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        '${stats.xp} XP conquistados · faltam ${stats.remaining} XP para o nível ${stats.level + 1} (${AchievementStats.titleFor(stats.level + 1)})',
-                      ),
-                      const SizedBox(height: 16),
-                      LinearProgressIndicator(
-                        value: stats.fraction,
-                        semanticsLabel: 'Progresso para o próximo nível',
-                        semanticsValue: '${(stats.fraction * 100).round()}%',
+                      const SizedBox(height: 18),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: stats.fraction,
+                          minHeight: 8,
+                          semanticsLabel: 'Progresso para o próximo nível',
+                          semanticsValue: '${(stats.fraction * 100).round()}%',
+                          backgroundColor: colors.surfaceContainerHighest.withValues(alpha: 0.5),
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Wrap(
-                        spacing: 12,
+                        spacing: 10,
                         runSpacing: 8,
                         children: [
                           Chip(
-                            avatar: const Icon(
-                              Icons.local_fire_department_outlined,
-                              size: 18,
+                            avatar: const Text('🔥', style: TextStyle(fontSize: 14)),
+                            label: Text(
+                              '${stats.streak} dias seguidos',
+                              style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
-                            label: Text('${stats.streak} dias de sequência'),
                           ),
                           Chip(
-                            label: Text('${stats.studyDays} dias de estudo'),
+                            avatar: const Icon(Icons.calendar_today_rounded, size: 16),
+                            label: Text(
+                              '${stats.studyDays} dias de estudo',
+                              style: const TextStyle(fontWeight: FontWeight.w600),
+                            ),
                           ),
-                          Chip(label: Text('${flows ?? '…'} StudyFlows')),
+                          Chip(
+                            avatar: const Icon(Icons.folder_outlined, size: 16),
+                            label: Text(
+                              '${flows ?? '…'} trilhas ativas',
+                              style: const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
                       FilledButton.tonalIcon(
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute(

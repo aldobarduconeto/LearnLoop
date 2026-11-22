@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'desktop_window_frame.dart';
+
 class WorkspaceDestination {
   const WorkspaceDestination(this.label, this.description, this.icon);
   final String label, description;
@@ -10,17 +12,17 @@ const workspaceDestinations = [
   WorkspaceDestination(
     'Início',
     'Seus temas e sua próxima conquista.',
-    Icons.home_outlined,
+    Icons.home_rounded,
   ),
   WorkspaceDestination(
     'Estudar',
     'Pratique, revise e assista às aulas no seu ritmo.',
-    Icons.auto_stories_outlined,
+    Icons.auto_stories_rounded,
   ),
   WorkspaceDestination(
     'Biblioteca',
     'Textos e podcasts salvos em um só lugar.',
-    Icons.collections_bookmark_outlined,
+    Icons.collections_bookmark_rounded,
   ),
   WorkspaceDestination(
     'Estatísticas',
@@ -67,7 +69,7 @@ class WorkspaceShell extends StatelessWidget {
         final wide = constraints.maxWidth >= 1020 && textScale < 1.6;
         final rail = constraints.maxWidth >= 720 && textScale < 1.6;
         final dividerColor = colors.outlineVariant.withValues(
-          alpha: dark ? 0.25 : 0.45,
+          alpha: dark ? 0.28 : 0.50,
         );
 
         return Scaffold(
@@ -120,18 +122,28 @@ class WorkspaceShell extends StatelessWidget {
               ? null
               : Container(
                   decoration: BoxDecoration(
+                    color: colors.surface,
                     border: Border(top: BorderSide(color: dividerColor)),
+                    boxShadow: dark
+                        ? null
+                        : [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 10,
+                              offset: const Offset(0, -2),
+                            ),
+                          ],
                   ),
                   child: NavigationBar(
                     selectedIndex: index,
-                    height: 62,
+                    height: 64,
                     labelBehavior:
                         NavigationDestinationLabelBehavior.alwaysShow,
                     onDestinationSelected: onSelect,
                     destinations: [
                       for (final destination in workspaceDestinations)
                         NavigationDestination(
-                          icon: Icon(destination.icon),
+                          icon: Icon(destination.icon, size: 22),
                           label: destination.label,
                         ),
                     ],
@@ -149,7 +161,7 @@ class WorkspaceShell extends StatelessWidget {
     required ColorScheme colors,
     required Color dividerColor,
   }) {
-    final sidebarWidth = wide ? 230.0 : 76.0;
+    final sidebarWidth = wide ? 240.0 : 78.0;
 
     return Container(
       width: sidebarWidth,
@@ -167,15 +179,23 @@ class WorkspaceShell extends StatelessWidget {
                   wide ? MainAxisAlignment.start : MainAxisAlignment.center,
               children: [
                 Container(
-                  width: 34,
-                  height: 34,
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(11),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        colors.primary,
+                        colors.primary.withValues(alpha: 0.8),
+                      ],
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: colors.primary.withValues(alpha: 0.25),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
+                        color: colors.primary.withValues(alpha: 0.35),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
@@ -186,16 +206,41 @@ class WorkspaceShell extends StatelessWidget {
                   ),
                 ),
                 if (wide) ...[
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      'LearnLoop',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.4,
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'LearnLoop',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.4,
+                                ),
                           ),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.primary.withValues(alpha: dark ? 0.20 : 0.12),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            'AI',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: colors.primary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -203,7 +248,7 @@ class WorkspaceShell extends StatelessWidget {
             ),
           ),
           Divider(color: dividerColor, height: 1),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
           // Navigation Destinations
           Expanded(
@@ -216,22 +261,30 @@ class WorkspaceShell extends StatelessWidget {
 
                 if (!wide) {
                   return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    padding: const EdgeInsets.symmetric(vertical: 3.5),
                     child: Tooltip(
                       message: dest.label,
                       child: InkWell(
                         onTap: () => onSelect(i),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 150),
+                          duration: const Duration(milliseconds: 180),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? colors.primary.withValues(
-                                    alpha: dark ? 0.18 : 0.12,
+                                    alpha: dark ? 0.20 : 0.12,
                                   )
                                 : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
+                            border: isSelected
+                                ? Border.all(
+                                    color: colors.primary.withValues(
+                                      alpha: dark ? 0.35 : 0.25,
+                                    ),
+                                    width: 1,
+                                  )
+                                : null,
                           ),
                           child: Icon(
                             dest.icon,
@@ -247,25 +300,25 @@ class WorkspaceShell extends StatelessWidget {
                 }
 
                 return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2.5),
+                  padding: const EdgeInsets.symmetric(vertical: 3),
                   child: Material(
                     color: Colors.transparent,
                     child: InkWell(
                       onTap: () => onSelect(i),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 150),
+                        duration: const Duration(milliseconds: 180),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
+                          horizontal: 12,
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
                               ? colors.primary.withValues(
-                                  alpha: dark ? 0.18 : 0.12,
+                                  alpha: dark ? 0.16 : 0.10,
                                 )
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                           border: isSelected
                               ? Border.all(
                                   color: colors.primary.withValues(
@@ -277,6 +330,16 @@ class WorkspaceShell extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
+                            if (isSelected)
+                              Container(
+                                width: 3.5,
+                                height: 16,
+                                margin: const EdgeInsets.only(right: 10),
+                                decoration: BoxDecoration(
+                                  color: colors.primary,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
                             Icon(
                               dest.icon,
                               size: 20,
@@ -284,7 +347,7 @@ class WorkspaceShell extends StatelessWidget {
                                   ? colors.primary
                                   : colors.onSurfaceVariant,
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 dest.label,
@@ -315,41 +378,32 @@ class WorkspaceShell extends StatelessWidget {
           Divider(color: dividerColor, height: 1),
           Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: wide ? 10 : 6,
+              horizontal: wide ? 10 : 8,
               vertical: 8,
             ),
             child: Column(
               children: [
                 if (wide)
-                  ListTile(
-                    dense: true,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    leading: const Icon(Icons.timer_outlined, size: 20),
-                    title: const Text(
-                      'Foco Pomodoro',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                    ),
+                  _buildSidebarActionTile(
+                    context: context,
+                    icon: Icons.timer_outlined,
+                    label: 'Foco Pomodoro',
+                    colors: colors,
                     onTap: onFocus,
                   )
                 else
                   IconButton(
-                    tooltip: 'Sessão de foco',
+                    tooltip: 'Sessão de foco Pomodoro',
                     icon: const Icon(Icons.timer_outlined, size: 20),
                     onPressed: onFocus,
                   ),
+                const SizedBox(height: 2),
                 if (wide)
-                  ListTile(
-                    dense: true,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    leading: const Icon(Icons.tune_rounded, size: 20),
-                    title: const Text(
-                      'Configurações',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                    ),
+                  _buildSidebarActionTile(
+                    context: context,
+                    icon: Icons.tune_rounded,
+                    label: 'Configurações',
+                    colors: colors,
                     onTap: onSettings,
                   )
                 else
@@ -362,6 +416,50 @@ class WorkspaceShell extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSidebarActionTile({
+    required BuildContext context,
+    required IconData icon,
+    required String label,
+    required ColorScheme colors,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          child: Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 16, color: colors.onSurfaceVariant),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: colors.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -381,7 +479,7 @@ class WorkspaceShell extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: wide ? 24 : 16,
-        vertical: maxHeight < 500 ? 6 : 12,
+        vertical: usesDesktopWindowFrame ? 6 : (maxHeight < 500 ? 6 : 12),
       ),
       decoration: BoxDecoration(
         color: colors.surface,
@@ -402,7 +500,10 @@ class WorkspaceShell extends StatelessWidget {
               width: 30,
               height: 30,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(9),
+                gradient: LinearGradient(
+                  colors: [colors.primary, colors.primary.withValues(alpha: 0.8)],
+                ),
               ),
               clipBehavior: Clip.antiAlias,
               child: Image.asset(
@@ -420,7 +521,8 @@ class WorkspaceShell extends StatelessWidget {
                 Text(
                   destination.label,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
                       ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -438,16 +540,30 @@ class WorkspaceShell extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            tooltip: 'Sessão de foco',
-            icon: const Icon(Icons.timer_outlined, size: 20),
-            onPressed: onFocus,
+          Tooltip(
+            message: 'Sessão de foco Pomodoro',
+            child: IconButton.filledTonal(
+              icon: const Icon(Icons.timer_outlined, size: 19),
+              onPressed: onFocus,
+              style: IconButton.styleFrom(
+                backgroundColor: colors.surfaceContainerHighest.withValues(alpha: 0.5),
+                foregroundColor: colors.onSurface,
+              ),
+            ),
           ),
-          IconButton(
-            tooltip: 'Conquistas e níveis',
-            icon: const Icon(Icons.workspace_premium_outlined, size: 20),
-            onPressed: onLevels,
+          const SizedBox(width: 6),
+          Tooltip(
+            message: 'Conquistas e níveis',
+            child: IconButton.filledTonal(
+              icon: const Icon(Icons.workspace_premium_outlined, size: 19),
+              onPressed: onLevels,
+              style: IconButton.styleFrom(
+                backgroundColor: colors.surfaceContainerHighest.withValues(alpha: 0.5),
+                foregroundColor: const Color(0xFFF59E0B),
+              ),
+            ),
           ),
+          const SizedBox(width: 6),
           PopupMenuButton<String>(
             tooltip: 'Mais opções',
             icon: const Icon(Icons.more_horiz_rounded, size: 20),
@@ -505,15 +621,18 @@ class WorkspaceShell extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  width: 42,
-                  height: 42,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
+                    gradient: LinearGradient(
+                      colors: [colors.primary, colors.primary.withValues(alpha: 0.8)],
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: colors.primary.withValues(alpha: 0.25),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
+                        color: colors.primary.withValues(alpha: 0.30),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
@@ -528,14 +647,37 @@ class WorkspaceShell extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'LearnLoop',
-                        style: TextStyle(
-                          color: colors.onSurface,
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.4,
-                        ),
+                      Row(
+                        children: [
+                          Text(
+                            'LearnLoop',
+                            style: TextStyle(
+                              color: colors.onSurface,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.primary.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              'AI',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                color: colors.primary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       Text(
                         'Aprendizado Inteligente & Offline',

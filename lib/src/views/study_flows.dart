@@ -403,8 +403,8 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
                         itemCount: visible.length,
                         gridDelegate:
                             const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 380,
-                              mainAxisExtent: 220,
+                              maxCrossAxisExtent: 400,
+                              mainAxisExtent: 236,
                               mainAxisSpacing: 14,
                               crossAxisSpacing: 14,
                             ),
@@ -441,116 +441,168 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
 
   Widget _flowGridCard(StudyFlow flow, Category? category) {
     final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final favorite = _isFavorite(flow);
+
     return RepaintBoundary(
       child: Card(
         clipBehavior: Clip.antiAlias,
+        elevation: dark ? 0 : 0.5,
         child: InkWell(
           onTap: () => _edit(flow),
           borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: colors.primaryContainer.withValues(alpha: .7),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: colors.primary.withValues(alpha: .2),
-                        ),
-                      ),
-                      child: category == null
-                          ? Icon(
-                              Icons.school_outlined,
-                              color: colors.primary,
-                              size: 22,
-                            )
-                          : Text(
-                              category.icon,
-                              style: const TextStyle(fontSize: 22),
-                            ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            flow.name,
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (flow.subcategory != null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              flow.subcategory!,
-                              style: TextStyle(
-                                color: colors.primary,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    _flowMenu(flow),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: Text(
-                    flow.description.trim().isNotEmpty
-                        ? flow.description
-                        : 'Toque para gerenciar e praticar este estudo.',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: colors.onSurfaceVariant,
-                      fontSize: 12,
-                      height: 1.35,
-                    ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                height: 3,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      colors.primary,
+                      colors.primary.withValues(alpha: 0.35),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [
-                    _chip(
-                      Icons.fact_check_outlined,
-                      '${flow.exerciseIds.length} ex',
-                    ),
-                    _chip(
-                      Icons.style_outlined,
-                      '${flow.flashcardIds.length} cards',
-                    ),
-                    _chip(
-                      Icons.article_outlined,
-                      '${flow.summaryIds.length} res',
-                    ),
-                    if (flow.videoIds.isNotEmpty)
-                      _chip(
-                        Icons.play_circle_outline,
-                        '${flow.videoIds.length} vids',
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: colors.primary.withValues(alpha: dark ? .15 : .08),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: colors.primary.withValues(alpha: dark ? .30 : .20),
+                              ),
+                            ),
+                            child: category == null
+                                ? Icon(
+                                    Icons.school_rounded,
+                                    color: colors.primary,
+                                    size: 22,
+                                  )
+                                : Text(
+                                    category.icon,
+                                    style: const TextStyle(fontSize: 22),
+                                  ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  flow.name,
+                                  style: Theme.of(context).textTheme.titleSmall
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14,
+                                      ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                if (flow.subcategory != null) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    flow.subcategory!,
+                                    style: TextStyle(
+                                      color: colors.primary,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: favorite ? 'Remover dos favoritos' : 'Favoritar',
+                            icon: Icon(
+                              favorite ? Icons.star_rounded : Icons.star_outline_rounded,
+                              size: 20,
+                              color: favorite
+                                  ? const Color(0xFFF59E0B)
+                                  : colors.onSurfaceVariant.withValues(alpha: 0.5),
+                            ),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                            onPressed: () => _toggleFavorite(flow),
+                          ),
+                          _flowMenu(flow),
+                        ],
                       ),
-                    if (flow.level != null)
-                      _chip(Icons.stairs_outlined, flow.level!),
-                  ],
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: Text(
+                          flow.description.trim().isNotEmpty
+                              ? flow.description
+                              : 'Toque para gerenciar e praticar este estudo.',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: colors.onSurfaceVariant,
+                            fontSize: 12,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          _chip(
+                            Icons.fact_check_outlined,
+                            '${flow.exerciseIds.length} ex',
+                            color: const Color(0xFF0284C7),
+                          ),
+                          _chip(
+                            Icons.style_outlined,
+                            '${flow.flashcardIds.length} cards',
+                            color: const Color(0xFF8B5CF6),
+                          ),
+                          _chip(
+                            Icons.article_outlined,
+                            '${flow.summaryIds.length} res',
+                            color: const Color(0xFF10B981),
+                          ),
+                          if (flow.videoIds.isNotEmpty)
+                            _chip(
+                              Icons.play_circle_outline,
+                              '${flow.videoIds.length} vids',
+                              color: const Color(0xFFF43F5E),
+                            ),
+                          if (flow.podcastIds.isNotEmpty)
+                            _chip(
+                              Icons.podcasts_rounded,
+                              '${flow.podcastIds.length} pod',
+                              color: const Color(0xFFF59E0B),
+                            ),
+                          if (flow.level != null)
+                            _chip(
+                              Icons.stairs_outlined,
+                              flow.level!,
+                              color: colors.onSurfaceVariant,
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -559,135 +611,193 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
 
   Widget _flowCard(StudyFlow flow, Category? category) {
     final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final favorite = _isFavorite(flow);
+
     return RepaintBoundary(
       child: Card(
+        clipBehavior: Clip.antiAlias,
+        elevation: dark ? 0 : 0.5,
         child: InkWell(
           onTap: () => _edit(flow),
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: colors.primaryContainer,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: category == null
-                          ? Icon(
-                              Icons.school_outlined,
-                              color: colors.primary,
-                              size: 22,
-                            )
-                          : Text(
-                              category.icon,
-                              style: const TextStyle(fontSize: 22),
-                            ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            flow.name,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          if (flow.subcategory != null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              flow.subcategory!,
-                              style: TextStyle(
-                                color: colors.onSurfaceVariant,
-                                fontSize: 12.5,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    _flowMenu(flow),
-                  ],
-                ),
-                if (flow.description.trim().isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    flow.description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: colors.onSurfaceVariant,
-                      fontSize: 13.5,
-                    ),
+          borderRadius: BorderRadius.circular(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                height: 3,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      colors.primary,
+                      colors.primary.withValues(alpha: 0.35),
+                    ],
                   ),
-                ],
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _chip(
-                      Icons.fact_check_outlined,
-                      '${flow.exerciseIds.length} exercícios',
+                    Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: colors.primary.withValues(alpha: dark ? .15 : .08),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: colors.primary.withValues(alpha: dark ? .30 : .20),
+                            ),
+                          ),
+                          child: category == null
+                              ? Icon(
+                                  Icons.school_rounded,
+                                  color: colors.primary,
+                                  size: 22,
+                                )
+                              : Text(
+                                  category.icon,
+                                  style: const TextStyle(fontSize: 22),
+                                ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                flow.name,
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                              ),
+                              if (flow.subcategory != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  flow.subcategory!,
+                                  style: TextStyle(
+                                    color: colors.primary,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: favorite ? 'Remover dos favoritos' : 'Favoritar',
+                          icon: Icon(
+                            favorite ? Icons.star_rounded : Icons.star_outline_rounded,
+                            size: 22,
+                            color: favorite
+                                ? const Color(0xFFF59E0B)
+                                : colors.onSurfaceVariant.withValues(alpha: 0.5),
+                          ),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          onPressed: () => _toggleFavorite(flow),
+                        ),
+                        _flowMenu(flow),
+                      ],
                     ),
-                    _chip(
-                      Icons.style_outlined,
-                      '${flow.flashcardIds.length} flashcards',
-                    ),
-                    _chip(
-                      Icons.article_outlined,
-                      '${flow.summaryIds.length} resumos',
-                    ),
-                    if (flow.videoIds.isNotEmpty)
-                      _chip(
-                        Icons.play_circle_outline,
-                        '${flow.videoIds.length} vídeos',
+                    if (flow.description.trim().isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        flow.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontSize: 13.5,
+                          height: 1.4,
+                        ),
                       ),
-                    if (flow.podcastIds.isNotEmpty)
-                      _chip(
-                        Icons.podcasts,
-                        '${flow.podcastIds.length} podcasts',
-                      ),
-                    if (flow.level != null)
-                      _chip(Icons.stairs_outlined, flow.level!),
-                    if (flow.language != null)
-                      _chip(Icons.language, flow.language!),
+                    ],
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        _chip(
+                          Icons.fact_check_outlined,
+                          '${flow.exerciseIds.length} exercícios',
+                          color: const Color(0xFF0284C7),
+                        ),
+                        _chip(
+                          Icons.style_outlined,
+                          '${flow.flashcardIds.length} flashcards',
+                          color: const Color(0xFF8B5CF6),
+                        ),
+                        _chip(
+                          Icons.article_outlined,
+                          '${flow.summaryIds.length} resumos',
+                          color: const Color(0xFF10B981),
+                        ),
+                        if (flow.videoIds.isNotEmpty)
+                          _chip(
+                            Icons.play_circle_outline,
+                            '${flow.videoIds.length} vídeos',
+                            color: const Color(0xFFF43F5E),
+                          ),
+                        if (flow.podcastIds.isNotEmpty)
+                          _chip(
+                            Icons.podcasts_rounded,
+                            '${flow.podcastIds.length} podcasts',
+                            color: const Color(0xFFF59E0B),
+                          ),
+                        if (flow.level != null)
+                          _chip(
+                            Icons.stairs_outlined,
+                            flow.level!,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        if (flow.language != null)
+                          _chip(
+                            Icons.language_rounded,
+                            flow.language!,
+                            color: colors.onSurfaceVariant,
+                          ),
+                      ],
+                    ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _chip(IconData icon, String label) {
+  Widget _chip(IconData icon, String label, {Color? color}) {
     final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final tint = color ?? colors.onSurfaceVariant;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: .3)),
+        color: tint.withValues(alpha: dark ? .14 : .08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: tint.withValues(alpha: dark ? .30 : .18),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13.5, color: colors.onSurfaceVariant),
+          Icon(icon, size: 13, color: tint),
           const SizedBox(width: 5),
           Text(
             label,
             style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: colors.onSurfaceVariant,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: tint,
             ),
           ),
         ],

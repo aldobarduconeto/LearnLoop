@@ -15,42 +15,52 @@ class AppTheme {
     );
 
     final colors = baseScheme.copyWith(
-      primary: dark ? const Color(0xFFA5A6F6) : primaryColor,
-      onPrimary: dark ? const Color(0xFF111329) : Colors.white,
+      primary: dark ? const Color(0xFF818CF8) : primaryColor,
+      onPrimary: dark ? const Color(0xFF0F172A) : Colors.white,
       primaryContainer: isOled
-          ? const Color(0xFF17172B)
+          ? const Color(0xFF131526)
           : dark
-          ? const Color(0xFF22254B)
-          : const Color(0xFFEEF0FF),
+          ? const Color(0xFF1E2240)
+          : const Color(0xFFEEF2FF),
       onPrimaryContainer: dark
-          ? const Color(0xFFE2E4FF)
-          : const Color(0xFF1E1F5E),
+          ? const Color(0xFFE0E7FF)
+          : const Color(0xFF312E81),
       secondary: dark ? greenColor : const Color(0xFF0D9488),
+      onSecondary: Colors.white,
+      secondaryContainer: isOled
+          ? const Color(0xFF082218)
+          : dark
+          ? const Color(0xFF063A29)
+          : const Color(0xFFD1FAE5),
+      onSecondaryContainer: dark
+          ? const Color(0xFFA7F3D0)
+          : const Color(0xFF064E3B),
+      tertiary: dark ? purpleColor : const Color(0xFF7C3AED),
       surface: isOled
           ? Colors.black
           : dark
           ? surfaceColor
           : Colors.white,
       surfaceContainerLow: isOled
-          ? const Color(0xFF070707)
+          ? const Color(0xFF060606)
           : dark
-          ? const Color(0xFF151B27)
+          ? const Color(0xFF131B2B)
           : const Color(0xFFF8FAFC),
       surfaceContainerHighest: isOled
-          ? const Color(0xFF121212)
+          ? const Color(0xFF101010)
           : dark
           ? surfaceLightColor
           : const Color(0xFFF1F5F9),
       outlineVariant: isOled
           ? const Color(0xFF222222)
           : dark
-          ? const Color(0xFF283244)
+          ? const Color(0xFF232F42)
           : const Color(0xFFE2E8F0),
     );
 
     final border = isOled
-        ? const Color(0xFF222222)
-        : colors.outlineVariant.withValues(alpha: dark ? 0.28 : 0.50);
+        ? const Color(0xFF202020)
+        : colors.outlineVariant.withValues(alpha: dark ? 0.35 : 0.65);
     final scaffoldBg = isOled
         ? Colors.black
         : dark
@@ -64,9 +74,14 @@ class AppTheme {
       scaffoldBackgroundColor: scaffoldBg,
       textTheme: const TextTheme(
         headlineLarge: TextStyle(
-          fontSize: 32,
+          fontSize: 30,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.7,
+        ),
+        headlineMedium: TextStyle(
+          fontSize: 24,
           fontWeight: FontWeight.w700,
-          letterSpacing: -1.0,
+          letterSpacing: -0.4,
         ),
         headlineSmall: TextStyle(
           fontSize: 20,
@@ -83,8 +98,17 @@ class AppTheme {
           fontWeight: FontWeight.w600,
           height: 1.4,
         ),
+        titleSmall: TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
+          height: 1.35,
+        ),
         bodyLarge: TextStyle(fontSize: 15, height: 1.55),
         bodyMedium: TextStyle(fontSize: 14, height: 1.5),
+        bodySmall: TextStyle(fontSize: 12.5, height: 1.45),
+        labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
       ),
       cardTheme: CardThemeData(
         color: isOled
@@ -92,9 +116,10 @@ class AppTheme {
             : (dark ? colors.surface : Colors.white),
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
-        elevation: 0,
+        elevation: dark ? 0 : 0.5,
+        shadowColor: const Color(0x0C000000),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           side: BorderSide(color: border, width: 1.0),
         ),
       ),
@@ -111,16 +136,28 @@ class AppTheme {
           vertical: 12,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: border),
         ),
         focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: colors.primary, width: 1.6),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colors.primary, width: 1.5),
+        ),
+        side: BorderSide(color: border),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        labelStyle: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w500,
+          color: colors.onSurface,
         ),
       ),
       appBarTheme: AppBarTheme(
@@ -139,15 +176,15 @@ class AppTheme {
         backgroundColor: isOled ? Colors.black : colors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        indicatorColor: colors.primary.withValues(alpha: dark ? 0.20 : 0.12),
+        indicatorColor: colors.primary.withValues(alpha: dark ? 0.22 : 0.14),
         indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 12,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected ? colors.primary : colors.onSurfaceVariant,
           );
         }),
@@ -191,13 +228,13 @@ class AppTheme {
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: colors.primary,
         foregroundColor: colors.onPrimary,
-        elevation: 1,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: isOled ? const Color(0xFF0F0F0F) : colors.surface,
         surfaceTintColor: Colors.transparent,
-        elevation: 3,
+        elevation: 4,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(color: border),
@@ -207,7 +244,7 @@ class AppTheme {
         backgroundColor: isOled ? const Color(0xFF0A0A0A) : colors.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: border),
         ),
       ),

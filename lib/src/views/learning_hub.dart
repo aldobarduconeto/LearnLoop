@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'widgets/context_selector.dart';
 import 'widgets/study_flow_filter.dart';
 
 class HubSection {
@@ -16,7 +15,7 @@ class HubSection {
   final bool filterByFlow;
 }
 
-/// Um seletor de seção moderno e limpo com carregamento sob demanda.
+/// Um seletor de seção moderno, elegante e limpo com abas estilizadas e carregamento sob demanda.
 class LearningHub extends StatefulWidget {
   const LearningHub({
     super.key,
@@ -40,35 +39,95 @@ class _LearningHubState extends State<LearningHub> {
         _visited.add(value);
       });
 
-  Widget _buildPicker(BuildContext context, bool wide) {
-    if (wide) {
-      return SegmentedButton<int>(
-        showSelectedIcon: false,
-        segments: [
-          for (var i = 0; i < widget.sections.length; i++)
-            ButtonSegment(
-              value: i,
-              icon: Icon(widget.sections[i].icon, size: 18),
-              label: Text(widget.sections[i].label),
-            ),
-        ],
-        selected: {_selected},
-        onSelectionChanged: (value) => _select(value.first),
-      );
-    }
+  Widget _buildTabBar(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
-    return ContextSelector(
-      label: widget.sections[_selected].label,
-      icon: widget.sections[_selected].icon,
-      value: _selected,
-      tooltip: widget.practice
-          ? 'Escolher como estudar'
-          : 'Escolher tipo de material',
-      items: [
-        for (var i = 0; i < widget.sections.length; i++)
-          PopupMenuItem(value: i, child: Text(widget.sections[i].label)),
-      ],
-      onSelected: _select,
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: dark ? 0.25 : 0.45),
+          width: 1,
+        ),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < widget.sections.length; i++) ...[
+              if (i > 0) const SizedBox(width: 4),
+              _buildTabItem(context, i, colors, dark),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabItem(
+    BuildContext context,
+    int index,
+    ColorScheme colors,
+    bool dark,
+  ) {
+    final isSelected = index == _selected;
+    final section = widget.sections[index];
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _select(index),
+        borderRadius: BorderRadius.circular(10),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? (dark ? colors.surfaceContainerHighest : Colors.white)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: isSelected && !dark
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
+                    ),
+                  ]
+                : null,
+            border: isSelected && dark
+                ? Border.all(
+                    color: colors.outlineVariant.withValues(alpha: 0.4),
+                    width: 1,
+                  )
+                : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                section.icon,
+                size: 17,
+                color: isSelected ? colors.primary : colors.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                section.label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected ? colors.onSurface : colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -92,12 +151,7 @@ class _LearningHubState extends State<LearningHub> {
               constraints: const BoxConstraints(maxWidth: 1280),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final pickerWidth = widget.sections.length * 145.0;
-                  final scaledPickerWidth =
-                      pickerWidth * MediaQuery.textScalerOf(context).scale(1);
-                  final wide =
-                      constraints.maxWidth >= 640 &&
-                      constraints.maxWidth >= scaledPickerWidth + 292;
+                  final wide = constraints.maxWidth >= 700;
                   final filter = widget.sections[_selected].filterByFlow;
 
                   return Padding(
@@ -109,22 +163,21 @@ class _LearningHubState extends State<LearningHub> {
                         ? Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              _buildPicker(context, true),
+                              _buildTabBar(context),
                               if (filter)
                                 const SizedBox(
-                                  width: 240,
+                                  width: 250,
                                   child: StudyFlowFilter(compact: true),
                                 ),
                             ],
                           )
-                        : Row(
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Expanded(child: _buildPicker(context, false)),
+                              _buildTabBar(context),
                               if (filter) ...[
-                                const SizedBox(width: 8),
-                                const Expanded(
-                                  child: StudyFlowFilter(compact: true),
-                                ),
+                                const SizedBox(height: 10),
+                                const StudyFlowFilter(compact: true),
                               ],
                             ],
                           ),
@@ -142,10 +195,7 @@ class _LearningHubState extends State<LearningHub> {
                 _visited.contains(i)
                     ? TickerMode(
                         enabled: i == _selected,
-                        child: KeyedSubtree(
-                          key: ValueKey('hub-page-$i'),
-                          child: widget.sections[i].page,
-                        ),
+                        child: widget.sections[i].page,
                       )
                     : const SizedBox.shrink(),
             ],
