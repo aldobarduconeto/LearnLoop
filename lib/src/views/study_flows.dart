@@ -5,8 +5,10 @@ import '../models/category.dart';
 import '../models/study_flow.dart';
 import '../providers.dart';
 import '../services/app_preferences.dart';
+import '../services/app_settings.dart';
 import '../services/category_catalog_service.dart';
 import 'levels.dart';
+import 'study_agenda.dart';
 import 'study_flow_editor.dart';
 import 'widgets/level_status.dart';
 import 'widgets/library_widgets.dart';
@@ -19,7 +21,92 @@ class StudyFlows extends ConsumerStatefulWidget {
 }
 
 class _StudyFlowsState extends ConsumerState<StudyFlows> {
+  static const _favoritesKey = 'study_flow_favorites_v1';
   String _query = '';
+  Set<String> _favorites = {};
+  AppSettings? _settings;
+  bool _favoritesOnly = false;
+  bool _savingFavorite = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFavorites();
+  }
+
+  Future<void> _loadFavorites() async {
+    try {
+      final settings = await AppSettings.getInstance();
+      if (!mounted) return;
+      setState(() {
+        _settings = settings;
+        _favorites = (settings.getString(_favoritesKey) ?? '')
+            .split(',')
+            .where((key) => key.isNotEmpty)
+            .toSet();
+      });
+    } catch (_) {
+      if (mounted) _favoriteError('Não foi possível carregar os favoritos.');
+    }
+  }
+
+  String _favoriteKey(StudyFlow flow) =>
+      '${flow.id}:${flow.createdAt.toIso8601String()}';
+
+  bool _isFavorite(StudyFlow flow) => _favorites.contains(_favoriteKey(flow));
+
+  void _favoriteError(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _toggleFavorite(StudyFlow flow) async {
+    final settings = _settings;
+    if (settings == null || _savingFavorite) return;
+    final key = _favoriteKey(flow);
+    final next = {..._favorites};
+    if (!next.remove(key)) next.add(key);
+    setState(() => _savingFavorite = true);
+    try {
+      await settings.setString(_favoritesKey, next.join(','));
+      if (mounted) setState(() => _favorites = next);
+    } catch (_) {
+      if (mounted) _favoriteError('Não foi possível salvar o favorito.');
+    } finally {
+      if (mounted) setState(() => _savingFavorite = false);
+    }
+  }
+
+  Widget _flowMenu(StudyFlow flow) {
+    final favorite = _isFavorite(flow);
+    return PopupMenuButton<String>(
+      tooltip: 'Opções do estudo',
+      icon: Icon(favorite ? Icons.star_rounded : Icons.more_horiz_rounded),
+      onSelected: (value) {
+        switch (value) {
+          case 'edit':
+            _edit(flow);
+          case 'favorite':
+            _toggleFavorite(flow);
+          case 'delete':
+            _delete(flow);
+        }
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: 'favorite',
+          enabled: flow.id != null && _settings != null && !_savingFavorite,
+          child: Text(
+            favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
+          ),
+        ),
+        const PopupMenuItem(value: 'edit', child: Text('Editar')),
+        const PopupMenuItem(value: 'delete', child: Text('Excluir')),
+      ],
+    );
+  }
+
   void _edit([StudyFlow? flow]) => Navigator.of(
     context,
   ).push(MaterialPageRoute(builder: (_) => StudyFlowEditor(studyFlow: flow)));
@@ -55,14 +142,14 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
         ),
         data: (flows) {
           final query = CategoryCatalogService.normalize(_query);
-          final visible = query.isEmpty
-              ? flows
-              : flows.where((flow) {
-                  final text = CategoryCatalogService.normalize(
-                    '${flow.name} ${flow.description} ${flow.subcategory ?? ''} ${flow.topic ?? ''}',
-                  );
-                  return text.contains(query);
-                }).toList();
+          final visible = flows.where((flow) {
+            if (_favoritesOnly && !_isFavorite(flow)) return false;
+            if (query.isEmpty) return true;
+            final text = CategoryCatalogService.normalize(
+              '${flow.name} ${flow.description} ${flow.subcategory ?? ''} ${flow.topic ?? ''}',
+            );
+            return text.contains(query);
+          }).toList();
           final pref = ref.watch(appPreferencesProvider);
           final totalExercises = flows
               .expand((f) => f.exerciseIds)
@@ -142,9 +229,22 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
                                       ),
                                       label: const Text('Nova trilha'),
                                     ),
+                                    OutlinedButton.icon(
+                                      onPressed: () =>
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  const StudyAgenda(),
+                                            ),
+                                          ),
+                                      icon: const Icon(
+                                        Icons.event_note_outlined,
+                                      ),
+                                      label: const Text('Agenda'),
+                                    ),
                                   ],
                                 );
-                                return c.maxWidth >= 640 &&
+                                return c.maxWidth >= 760 &&
                                         MediaQuery.textScalerOf(
                                               context,
                                             ).scale(14) <
@@ -222,6 +322,16 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
                               spacing: 8,
                               runSpacing: 8,
                               children: [
+                                FilterChip(
+                                  avatar: const Icon(Icons.star_outline),
+                                  label: const Text('Favoritas'),
+                                  selected: _favoritesOnly,
+                                  onSelected: _settings == null
+                                      ? null
+                                      : (value) => setState(
+                                          () => _favoritesOnly = value,
+                                        ),
+                                ),
                                 LibraryTag(
                                   '${flows.length} trilhas',
                                   icon: Icons.folder_outlined,
@@ -273,6 +383,8 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
                               Text(
                                 flows.isEmpty
                                     ? 'Comece com um tema que desperte sua curiosidade.'
+                                    : _favoritesOnly
+                                    ? 'Marque uma trilha como favorita ou ajuste os filtros.'
                                     : 'Tente outro nome ou tema.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -393,26 +505,7 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
                         ],
                       ),
                     ),
-                    PopupMenuButton<String>(
-                      tooltip: 'Opções do estudo',
-                      icon: Icon(
-                        Icons.more_horiz_rounded,
-                        size: 18,
-                        color: colors.onSurfaceVariant,
-                      ),
-                      padding: EdgeInsets.zero,
-                      onSelected: (value) {
-                        if (value == 'edit') {
-                          _edit(flow);
-                        } else {
-                          _delete(flow);
-                        }
-                      },
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'edit', child: Text('Editar')),
-                        PopupMenuItem(value: 'delete', child: Text('Excluir')),
-                      ],
-                    ),
+                    _flowMenu(flow),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -519,25 +612,7 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
                         ],
                       ),
                     ),
-                    PopupMenuButton<String>(
-                      tooltip: 'Opções do estudo',
-                      icon: Icon(
-                        Icons.more_horiz_rounded,
-                        size: 20,
-                        color: colors.onSurfaceVariant,
-                      ),
-                      onSelected: (value) {
-                        if (value == 'edit') {
-                          _edit(flow);
-                        } else {
-                          _delete(flow);
-                        }
-                      },
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'edit', child: Text('Editar')),
-                        PopupMenuItem(value: 'delete', child: Text('Excluir')),
-                      ],
-                    ),
+                    _flowMenu(flow),
                   ],
                 ),
                 if (flow.description.trim().isNotEmpty) ...[

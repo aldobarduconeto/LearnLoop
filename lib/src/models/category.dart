@@ -11,6 +11,8 @@ class Category {
     required this.subcategories,
   });
 
+  static const oabPreparation = 'Preparação para a OAB';
+
   static const List<Category> allCategories = [
     Category(
       id: 'current_affairs',
@@ -261,6 +263,7 @@ class Category {
       name: 'Direito e Cidadania',
       icon: '⚖️',
       subcategories: [
+        oabPreparation,
         'Direito Constitucional',
         'Direito Civil',
         'Direito Penal',
@@ -268,6 +271,17 @@ class Category {
         'Direito Administrativo',
         'Direitos Humanos',
         'Cidadania',
+        'Direito do Consumidor',
+        'Direito Empresarial',
+        'Direito Penal: Legislação Especial',
+        'Direito Previdenciário',
+        'Direito Tributário',
+        'Ética Profissional (OAB)',
+        'Processo Civil',
+        'Processo do Trabalho',
+        'Processo Penal',
+        'Súmulas do STJ',
+        'Súmulas Vinculantes',
       ],
     ),
     Category(

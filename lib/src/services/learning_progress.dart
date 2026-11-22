@@ -358,6 +358,14 @@ class LearningProgress extends ChangeNotifier {
     );
   }
 
+  int get studyDaysInLastWeek {
+    final now = DateTime.now();
+    return List.generate(
+      7,
+      (offset) => DateTime(now.year, now.month, now.day - offset),
+    ).map(AchievementStats.dayKey).where(_studyDays.contains).length;
+  }
+
   /// Calcula as estatísticas de estudo para o período selecionado (1 semana a 1 ano).
   PeriodStats getPeriodStats(PeriodRange range, {List<StudyFlow>? flows}) {
     if (flows != null) {

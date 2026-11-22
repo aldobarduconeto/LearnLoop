@@ -8,6 +8,7 @@ import 'services/app_preferences.dart';
 import 'services/lan_sync_service.dart';
 import 'services/learning_progress.dart';
 import 'services/study_reminder_service.dart';
+import 'views/direito_desenhado.dart';
 import 'views/learning_hub.dart';
 import 'views/lessons.dart';
 import 'views/levels.dart';
@@ -194,6 +195,11 @@ class AppState extends ConsumerState<App> with WidgetsBindingObserver {
                     Icons.play_lesson_outlined,
                     Lessons(),
                     filterByFlow: false,
+                  ),
+                  HubSection(
+                    'Direito',
+                    Icons.gavel_outlined,
+                    DireitoDesenhadoStudyPage(),
                   ),
                 ],
               ),

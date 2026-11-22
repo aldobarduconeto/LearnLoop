@@ -18,6 +18,7 @@ import '../services/local_ai_service.dart';
 import '../services/app_preferences.dart';
 import '../services/category_catalog_service.dart';
 import '../services/language_study_generator.dart';
+import 'direito_desenhado.dart';
 import 'widgets/custom_topic_dialog.dart';
 
 class StudyFlowEditor extends ConsumerStatefulWidget {
@@ -856,6 +857,11 @@ class _StudyFlowEditorState extends ConsumerState<StudyFlowEditor> {
                                 'Não encontrou? Adicionar tema nesta categoria',
                               ),
                             ),
+                          if (_selectedCategory?.id == 'law') ...[
+                            const SizedBox(height: 12),
+                            DireitoDesenhado(discipline: _selectedSubcategory),
+                            const SizedBox(height: 16),
+                          ],
                           if (StudyPlan.levelsFor(
                             _selectedCategory?.id,
                           ).isNotEmpty) ...[

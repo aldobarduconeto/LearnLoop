@@ -214,6 +214,7 @@ class _ExercisesState extends ConsumerState<Exercises> {
                   var answeredCount = 0;
                   var correctCount = 0;
                   var reviewCount = 0;
+                  final mistakes = <Exercise>[];
                   for (final ex in list) {
                     final rec = progress.recordFor(
                       materialKey('exercise', ex.id, ex.createdAt),
@@ -225,6 +226,10 @@ class _ExercisesState extends ConsumerState<Exercises> {
                         correctCount++;
                       } else {
                         reviewCount++;
+                        if (rec['lastCorrect'] == false &&
+                            ex.options.isNotEmpty && ex.hasAnswer) {
+                          mistakes.add(ex);
+                        }
                       }
                     }
                   }
@@ -323,6 +328,14 @@ class _ExercisesState extends ConsumerState<Exercises> {
                                     ),
                                     label: const Text('Iniciar Simulado'),
                                   ),
+                                  if (mistakes.isNotEmpty)
+                                    OutlinedButton.icon(
+                                      onPressed: () => _startSimulado(
+                                        context, mistakes, scope,
+                                      ),
+                                      icon: const Icon(Icons.replay_rounded),
+                                      label: const Text('Simulado de erros'),
+                                    ),
                                 ],
                               ),
                             ),

@@ -268,6 +268,13 @@ class StudyPlan {
         'Exercícios $cleanSub ${focus.trim()}',
       ];
     }
+    if (categoryId == 'law' && normSub == normalizeText(Category.oabPreparation)) {
+      return const [
+        'Exame de Ordem OAB primeira fase provas objetivas e questões comentadas',
+        'Exame de Ordem OAB Ética Profissional e Estatuto da Advocacia',
+        'Exame de Ordem OAB segunda fase peças prático-profissionais e questões discursivas',
+      ];
+    }
     if (categoryId == 'languages') {
       final adjective = const {
         'Inglês': 'inglesa',

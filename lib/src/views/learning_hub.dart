@@ -92,7 +92,12 @@ class _LearningHubState extends State<LearningHub> {
               constraints: const BoxConstraints(maxWidth: 1280),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final wide = constraints.maxWidth >= 640;
+                  final pickerWidth = widget.sections.length * 145.0;
+                  final scaledPickerWidth =
+                      pickerWidth * MediaQuery.textScalerOf(context).scale(1);
+                  final wide =
+                      constraints.maxWidth >= 640 &&
+                      constraints.maxWidth >= scaledPickerWidth + 292;
                   final filter = widget.sections[_selected].filterByFlow;
 
                   return Padding(

@@ -3,17 +3,28 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 class FocusSession extends StatefulWidget {
-  const FocusSession({super.key});
+  const FocusSession({super.key})
+    : title = 'Sessão de foco',
+      presets = const [15, 25, 45],
+      initialMinutes = 25;
+
+  const FocusSession.oab({super.key})
+    : title = 'Cronômetro de simulado',
+      presets = const [30, 90, 300],
+      initialMinutes = 90;
+
+  final String title;
+  final List<int> presets;
+  final int initialMinutes;
 
   @override
   State<FocusSession> createState() => _FocusSessionState();
 }
 
 class _FocusSessionState extends State<FocusSession> {
-  static const _presets = [15, 25, 45];
   final _elapsed = Stopwatch();
   Timer? _ticker;
-  int _minutes = 25;
+  late int _minutes = widget.initialMinutes;
 
   int get _secondsLeft =>
       (_minutes * 60 - _elapsed.elapsed.inSeconds).clamp(0, _minutes * 60);
@@ -60,7 +71,7 @@ class _FocusSessionState extends State<FocusSession> {
     final minutes = (remaining ~/ 60).toString().padLeft(2, '0');
     final seconds = (remaining % 60).toString().padLeft(2, '0');
     return Scaffold(
-      appBar: AppBar(title: const Text('Sessão de foco')),
+      appBar: AppBar(title: Text(widget.title)),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -76,7 +87,7 @@ class _FocusSessionState extends State<FocusSession> {
                       alignment: WrapAlignment.center,
                       spacing: 8,
                       children: [
-                        for (final preset in _presets)
+                        for (final preset in widget.presets)
                           ChoiceChip(
                             label: Text('$preset min'),
                             selected: preset == _minutes,
