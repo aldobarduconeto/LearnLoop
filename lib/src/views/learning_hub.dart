@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'widgets/study_flow_filter.dart';
 
 class HubSection {
@@ -7,16 +8,18 @@ class HubSection {
     this.icon,
     this.page, {
     this.filterByFlow = true,
+    this.isVisible,
   });
 
   final String label;
   final IconData icon;
   final Widget page;
   final bool filterByFlow;
+  final bool Function(WidgetRef ref)? isVisible;
 }
 
 /// Um seletor de seção moderno, elegante e clean com abas estilizadas em cápsula.
-class LearningHub extends StatefulWidget {
+class LearningHub extends ConsumerStatefulWidget {
   const LearningHub({
     super.key,
     required this.sections,
@@ -27,22 +30,31 @@ class LearningHub extends StatefulWidget {
   final bool practice;
 
   @override
-  State<LearningHub> createState() => _LearningHubState();
+  ConsumerState<LearningHub> createState() => _LearningHubState();
 }
 
-class _LearningHubState extends State<LearningHub> {
+class _LearningHubState extends ConsumerState<LearningHub> {
   int _selected = 0;
-  final _visited = <int>{0};
+  String? _selectedLabel;
+  final _visitedLabels = <String>{};
 
-  void _select(int value) {
+  List<HubSection> _visibleSections() {
+    return widget.sections
+        .where((s) => s.isVisible?.call(ref) ?? true)
+        .toList();
+  }
+
+  void _select(int value, List<HubSection> visible) {
+    if (value < 0 || value >= visible.length) return;
     if (value == _selected) return;
     setState(() {
       _selected = value;
-      _visited.add(value);
+      _selectedLabel = visible[value].label;
+      _visitedLabels.add(visible[value].label);
     });
   }
 
-  Widget _buildTabBar(BuildContext context) {
+  Widget _buildTabBar(BuildContext context, List<HubSection> visible) {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
 
@@ -62,9 +74,9 @@ class _LearningHubState extends State<LearningHub> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (var i = 0; i < widget.sections.length; i++) ...[
+            for (var i = 0; i < visible.length; i++) ...[
               if (i > 0) const SizedBox(width: 3),
-              _buildTabItem(context, i, colors, dark),
+              _buildTabItem(context, i, visible[i], visible, colors, dark),
             ],
           ],
         ),
@@ -75,16 +87,17 @@ class _LearningHubState extends State<LearningHub> {
   Widget _buildTabItem(
     BuildContext context,
     int index,
+    HubSection section,
+    List<HubSection> visible,
     ColorScheme colors,
     bool dark,
   ) {
     final isSelected = index == _selected;
-    final section = widget.sections[index];
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () => _select(index),
+        onTap: () => _select(index, visible),
         borderRadius: BorderRadius.circular(10),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -142,6 +155,27 @@ class _LearningHubState extends State<LearningHub> {
       alpha: dark ? 0.20 : 0.40,
     );
 
+    final visible = _visibleSections();
+    if (visible.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    if (_selectedLabel != null) {
+      final index = visible.indexWhere((s) => s.label == _selectedLabel);
+      if (index != -1) {
+        _selected = index;
+      } else {
+        _selected = 0;
+        _selectedLabel = visible.first.label;
+      }
+    } else {
+      if (_selected >= visible.length) {
+        _selected = 0;
+      }
+      _selectedLabel = visible[_selected].label;
+    }
+    _visitedLabels.add(visible[_selected].label);
+
     return Column(
       children: [
         Container(
@@ -155,7 +189,7 @@ class _LearningHubState extends State<LearningHub> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final wide = constraints.maxWidth >= 700;
-                  final filter = widget.sections[_selected].filterByFlow;
+                  final filter = visible[_selected].filterByFlow;
 
                   return Padding(
                     padding: const EdgeInsets.symmetric(
@@ -166,7 +200,7 @@ class _LearningHubState extends State<LearningHub> {
                         ? Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              _buildTabBar(context),
+                              _buildTabBar(context, visible),
                               if (filter)
                                 const SizedBox(
                                   width: 250,
@@ -177,7 +211,7 @@ class _LearningHubState extends State<LearningHub> {
                         : Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              _buildTabBar(context),
+                              _buildTabBar(context, visible),
                               if (filter) ...[
                                 const SizedBox(height: 10),
                                 const StudyFlowFilter(compact: true),
@@ -194,11 +228,14 @@ class _LearningHubState extends State<LearningHub> {
           child: IndexedStack(
             index: _selected,
             children: [
-              for (var i = 0; i < widget.sections.length; i++)
-                _visited.contains(i)
-                    ? TickerMode(
-                        enabled: i == _selected,
-                        child: widget.sections[i].page,
+              for (var i = 0; i < visible.length; i++)
+                _visitedLabels.contains(visible[i].label)
+                    ? KeyedSubtree(
+                        key: ValueKey(visible[i].label),
+                        child: TickerMode(
+                          enabled: i == _selected,
+                          child: visible[i].page,
+                        ),
                       )
                     : const SizedBox.shrink(),
             ],

@@ -269,6 +269,13 @@ class PreferencesStore {
       }
       return const [];
     }
+
+    if (where == null && orderBy == null && offset == null && limit == null) {
+      return columns == null
+          ? sourceRows.map((r) => Map<String, Object?>.from(r)).toList()
+          : sourceRows.map((r) => {for (final c in columns) c: r[c]}).toList();
+    }
+
     final List<Map<String, Object?>> matched;
     if (where == null) {
       matched = List<Map<String, Object?>>.of(sourceRows);

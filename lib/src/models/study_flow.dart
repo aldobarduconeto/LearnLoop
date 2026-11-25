@@ -15,6 +15,24 @@ class StudyFlow {
   String get statisticsTheme =>
       topic?.trim().isNotEmpty == true ? topic!.trim() : subcategory ?? name;
 
+  bool get isLaw {
+    if (categoryId == 'law') return true;
+    if (categoryId != null &&
+        categoryId != 'custom' &&
+        !categoryId!.startsWith('custom_')) {
+      return false;
+    }
+    final sub = (subcategory ?? '').toLowerCase();
+    final n = name.toLowerCase();
+    final t = (topic ?? '').toLowerCase();
+    return sub.contains('direito') ||
+        sub.contains('oab') ||
+        n.contains('direito') ||
+        n.contains('oab') ||
+        t.contains('direito') ||
+        t.contains('oab');
+  }
+
   StudyPlan get plan => StudyPlan(
     categoryId: categoryId,
     subcategory: subcategory ?? name,

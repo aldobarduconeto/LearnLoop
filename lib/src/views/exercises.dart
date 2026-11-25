@@ -81,20 +81,6 @@ class _ExercisesState extends ConsumerState<Exercises> {
     return ex.searchIndex.contains(normQuery);
   }
 
-  bool _matchesStatus(Exercise ex, LearningProgress progress) {
-    if (_statusFilter == _ExerciseStatusFilter.all) return true;
-    final key = materialKey('exercise', ex.id, ex.createdAt);
-    final rec = progress.recordFor(key);
-    final attempts = (rec['attempts'] as int?) ?? 0;
-    final lastCorrect = rec['lastCorrect'] as bool?;
-    return switch (_statusFilter) {
-      _ExerciseStatusFilter.all => true,
-      _ExerciseStatusFilter.correct => attempts > 0 && lastCorrect == true,
-      _ExerciseStatusFilter.review => attempts > 0 && lastCorrect == false,
-      _ExerciseStatusFilter.pending => attempts == 0,
-    };
-  }
-
   void _startSimulado(
     BuildContext context,
     List<Exercise> pool,
@@ -215,10 +201,11 @@ class _ExercisesState extends ConsumerState<Exercises> {
                   var correctCount = 0;
                   var reviewCount = 0;
                   final mistakes = <Exercise>[];
+                  final recordMap = <int, Map<String, dynamic>>{};
+
                   for (final ex in list) {
-                    final rec = progress.recordFor(
-                      materialKey('exercise', ex.id, ex.createdAt),
-                    );
+                    final rec = progress.recordFor(ex.progressKey);
+                    if (ex.id != null) recordMap[ex.id!] = rec;
                     final attempts = (rec['attempts'] as int?) ?? 0;
                     if (attempts > 0) {
                       answeredCount++;
@@ -243,18 +230,30 @@ class _ExercisesState extends ConsumerState<Exercises> {
                         ex.difficulty.clamp(0, 2) != _difficultyFilter) {
                       return false;
                     }
-                    if (!_matchesStatus(ex, progress)) return false;
+                    if (_statusFilter != _ExerciseStatusFilter.all) {
+                      final rec = ex.id != null ? recordMap[ex.id!] ?? progress.recordFor(ex.progressKey) : progress.recordFor(ex.progressKey);
+                      final attempts = (rec['attempts'] as int?) ?? 0;
+                      final lastCorrect = rec['lastCorrect'] as bool?;
+                      final match = switch (_statusFilter) {
+                        _ExerciseStatusFilter.all => true,
+                        _ExerciseStatusFilter.correct => attempts > 0 && lastCorrect == true,
+                        _ExerciseStatusFilter.review => attempts > 0 && lastCorrect == false,
+                        _ExerciseStatusFilter.pending => attempts == 0,
+                      };
+                      if (!match) return false;
+                    }
                     return _matchesSearch(ex, normQuery);
                   }).toList();
 
                   // Na visualização geral com Memória Muscular, separa colocando os para praticar (resetados) no topo e os dominados agrupados
                   if (muscleMemory && _statusFilter == _ExerciseStatusFilter.all) {
-                    final rankMap = <int, int>{};
-                    for (final ex in filtered) {
-                      final rec = progress.recordFor(materialKey('exercise', ex.id, ex.createdAt));
-                      rankMap[ex.id ?? -1] = rec['lastCorrect'] == true ? 1 : 0;
-                    }
-                    filtered.sort((a, b) => (rankMap[a.id ?? -1] ?? 0).compareTo(rankMap[b.id ?? -1] ?? 0));
+                    filtered.sort((a, b) {
+                      final aRec = a.id != null ? recordMap[a.id!] : null;
+                      final bRec = b.id != null ? recordMap[b.id!] : null;
+                      final aRank = aRec?['lastCorrect'] == true ? 1 : 0;
+                      final bRank = bRec?['lastCorrect'] == true ? 1 : 0;
+                      return aRank.compareTo(bRank);
+                    });
                   }
 
                   final hasGradable = filtered.any(

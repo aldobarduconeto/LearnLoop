@@ -22,6 +22,9 @@ class StudyFlows extends ConsumerStatefulWidget {
 
 class _StudyFlowsState extends ConsumerState<StudyFlows> {
   static const _favoritesKey = 'study_flow_favorites_v1';
+  static final _defaultCategoryMap = {
+    for (final c in Category.allCategories) c.id: c,
+  };
   final _searchController = TextEditingController();
   String _query = '';
   Set<String> _favorites = {};
@@ -181,10 +184,11 @@ class _StudyFlowsState extends ConsumerState<StudyFlows> {
                   return (!_favoritesOnly || _isFavorite(flow)) &&
                       _matchesQuery(flow);
                 }).toList();
-          final categories =
-              ref.watch(categoryCatalogProvider).asData?.value ??
-              Category.allCategories;
-          final categoryMap = {for (final c in categories) c.id: c};
+          final customCategories =
+              ref.watch(categoryCatalogProvider).asData?.value;
+          final categoryMap = customCategories == null
+              ? _defaultCategoryMap
+              : {for (final c in customCategories) c.id: c};
 
           return LayoutBuilder(
             builder: (context, constraints) {

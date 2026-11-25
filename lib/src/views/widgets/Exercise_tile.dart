@@ -126,7 +126,7 @@ class _ExerciseTileState extends State<ExerciseTile> {
   Widget build(BuildContext context) {
     final ex = _sanitized;
     final isOpen = ex.options.isEmpty;
-    final key = materialKey('exercise', ex.id, ex.createdAt);
+    final key = ex.progressKey;
     final isReady = widget.ref.watch(learningProgressProvider.select((p) => p.ready));
     final stats = widget.ref.watch(learningProgressProvider.select((p) => p.exerciseStats(key)));
     final muscleMemory = widget.ref.watch(appPreferencesProvider.select((p) => p.muscleMemory));

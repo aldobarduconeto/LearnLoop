@@ -15,13 +15,13 @@ class DireitoDesenhadoStudyPage extends ConsumerWidget {
     final selected = ref.watch(selectedStudyFlowProvider);
     final flows = ref.watch(studyFlowsProvider);
     final flow = flows.asData?.value.where((f) => f.id == selected).firstOrNull;
-    if (selected != null && flow?.categoryId != 'law') {
+    if (selected == null || (flow != null && !flow.isLaw)) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: flows.isLoading
               ? const CircularProgressIndicator()
-              : Text(
+              : const Text(
                   'Selecione um estudo de Direito e Cidadania no filtro de estudos.',
                   textAlign: TextAlign.center,
                 ),

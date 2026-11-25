@@ -154,9 +154,7 @@ class _FlashcardsState extends ConsumerState<Flashcards> {
     LearningProgress progress,
   ) {
     final ranked = cards.map((card) {
-      final history = progress.recordFor(
-        materialKey('flashcards', card.id, card.createdAt),
-      );
+      final history = progress.recordFor(card.progressKey);
       return (
         card: card,
         priority: history['lastCorrect'] == false
@@ -216,9 +214,7 @@ class _FlashcardsState extends ConsumerState<Flashcards> {
                       )
                       .where((card) {
                         if (_history == 'Todos') return true;
-                        final saved = progress.recordFor(
-                          materialKey('flashcards', card.id, card.createdAt),
-                        );
+                        final saved = progress.recordFor(card.progressKey);
                         return (_history == 'Concluídos' &&
                                 saved['completed'] == true) ||
                             (_history == 'Repetidos' &&
@@ -453,9 +449,7 @@ class _FlashcardTileState extends State<_FlashcardTile> {
   Widget build(BuildContext context) {
     final saved = widget.ref
         .read(learningProgressProvider)
-        .recordFor(
-          materialKey('flashcards', widget.card.id, widget.card.createdAt),
-        );
+        .recordFor(widget.card.progressKey);
     final showAnswer = _showAnswer || widget.showSavedAnswer;
     return FlashcardLibraryCard(
       card: widget.card,

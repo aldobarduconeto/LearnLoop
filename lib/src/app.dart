@@ -8,6 +8,7 @@ import 'services/app_preferences.dart';
 import 'services/lan_sync_service.dart';
 import 'services/learning_progress.dart';
 import 'services/study_reminder_service.dart';
+import 'views/courses_view.dart';
 import 'views/direito_desenhado.dart';
 import 'views/learning_hub.dart';
 import 'views/lessons.dart';
@@ -22,6 +23,9 @@ import 'views/settings.dart';
 import 'views/statistics_page.dart';
 import 'views/widgets/workspace_shell.dart';
 import 'views/widgets/desktop_window_frame.dart';
+
+bool _isLawStudyFlowSelected(WidgetRef ref) =>
+    ref.watch(isLawStudyFlowSelectedProvider);
 
 class App extends ConsumerStatefulWidget {
   const App({super.key});
@@ -242,6 +246,7 @@ class AppState extends ConsumerState<App> with WidgetsBindingObserver {
                     'Direito',
                     Icons.gavel_outlined,
                     DireitoDesenhadoStudyPage(),
+                    isVisible: _isLawStudyFlowSelected,
                   ),
                 ],
               ),
@@ -256,6 +261,11 @@ class AppState extends ConsumerState<App> with WidgetsBindingObserver {
                     'Podcasts',
                     Icons.podcasts,
                     Podcasts(showFilter: false),
+                  ),
+                  HubSection(
+                    'Cursos',
+                    Icons.school_outlined,
+                    CoursesView(showFilter: false),
                   ),
                 ],
               ),

@@ -54,7 +54,7 @@ class _FlashcardReviewState extends ConsumerState<FlashcardReview> {
       final promoted = await ref
           .read(learningProgressProvider)
           .record(
-            key: materialKey('flashcards', card.id, card.createdAt),
+            key: card.progressKey,
             scope: widget.scope,
             correct: remembered,
             difficulty: card.difficulty,

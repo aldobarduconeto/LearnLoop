@@ -610,6 +610,9 @@ class WebContentService {
     'Mundo Educação': 'mundoeducacao.uol.com.br',
     'Só Matemática': 'www.somatematica.com.br',
     'InfoEscola': 'www.infoescola.com',
+    'Cursa': 'cursa.app',
+    'Coursera': 'www.coursera.org',
+    'Udemy': 'www.udemy.com',
   };
 
   Future<List<WebArticle>> _discover(

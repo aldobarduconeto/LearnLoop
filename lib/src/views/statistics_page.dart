@@ -21,6 +21,7 @@ class StatisticsPage extends ConsumerStatefulWidget {
 }
 
 class _StatisticsPageState extends ConsumerState<StatisticsPage> {
+  static const _weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
   PeriodRange _selectedRange = PeriodRange.week;
   String _scope = 'all';
   String _scopeLabel = 'Tudo';
@@ -260,7 +261,7 @@ class _StatisticsPageState extends ConsumerState<StatisticsPage> {
               children: recentDays.map((item) {
                 final heightFactor = (item.count / maxCount).clamp(0.08, 1.0);
                 final hasActivity = item.count > 0;
-                final weekday = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'][item.date.weekday - 1];
+                final weekday = _weekdays[item.date.weekday - 1];
 
                 return Expanded(
                   child: Padding(

@@ -185,6 +185,14 @@ final studyFlowNotifierProvider =
 // Compatibility name: both consumers now share exactly one async state/query.
 final studyFlowsProvider = studyFlowNotifierProvider;
 
+final isLawStudyFlowSelectedProvider = Provider<bool>((ref) {
+  final selected = ref.watch(selectedStudyFlowProvider);
+  if (selected == null) return false;
+  final flows = ref.watch(studyFlowsProvider).asData?.value;
+  final flow = flows?.where((f) => f.id == selected).firstOrNull;
+  return flow?.isLaw ?? false;
+});
+
 final userFilesProvider = FutureProvider<List<Map<String, Object?>>>(
   (ref) async => (await ref.read(appStoreProvider).records).query(
     'user_files',

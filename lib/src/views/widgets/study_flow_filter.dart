@@ -36,7 +36,7 @@ class StudyFlowFilter extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: DropdownButtonFormField<int>(
-            key: ValueKey('$selected-${flows.map((f) => f.id).join(',')}'),
+            key: ValueKey(Object.hash(selected, flows.length, flows.isEmpty ? 0 : flows.first.id)),
             initialValue: flows.any((f) => f.id == selected) ? selected : null,
             isExpanded: true,
             decoration: InputDecoration(

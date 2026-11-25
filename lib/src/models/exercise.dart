@@ -21,6 +21,9 @@ class Exercise {
     '$question ${options.join(' ')} ${explanation ?? ''} ${subcategory ?? ''}',
   );
 
+  /// Cached progress key for O(1) stats lookups without toIso8601String recomputations.
+  late final String progressKey = 'exercise:$id:${createdAt.toIso8601String()}';
+
   Exercise({
     this.id,
     this.difficulty = 1,

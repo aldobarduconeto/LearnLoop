@@ -24,7 +24,7 @@ class LearningProgress extends ChangeNotifier {
   Map<String, dynamic> _flowAwards = {};
   Set<String> _studyDays = {};
   AchievementStats? _achievements;
-  Map<PeriodRange, PeriodStats>? _periodStatsCache;
+  Map<String, PeriodStats>? _periodStatsCache;
   String? _achievementDay;
   String? _lastPayload;
   late final Future<void> loaded = _load();
@@ -51,7 +51,15 @@ class LearningProgress extends ChangeNotifier {
       _lastPayload = raw;
       if (raw != null) {
         final data = jsonDecode(raw) as Map<String, dynamic>;
-        _records = Map<String, dynamic>.from(data['records'] as Map);
+        final rawRecords = data['records'] as Map;
+        _records = rawRecords.map(
+          (k, v) => MapEntry(
+            k as String,
+            v is Map<String, dynamic>
+                ? v
+                : Map<String, dynamic>.from(v as Map),
+          ),
+        );
         _profiles = Map<String, dynamic>.from(data['profiles'] as Map);
         _flowAwards = Map<String, dynamic>.from(
           data['flowAwards'] as Map? ?? {},
@@ -97,8 +105,13 @@ class LearningProgress extends ChangeNotifier {
 
   Map<String, dynamic> recordFor(String key) {
     final r = _records[key];
+    if (r == null) return const {};
     if (r is Map<String, dynamic>) return r;
-    if (r is Map) return Map<String, dynamic>.from(r);
+    if (r is Map) {
+      final converted = Map<String, dynamic>.from(r);
+      _records[key] = converted;
+      return converted;
+    }
     return const {};
   }
 
@@ -368,47 +381,49 @@ class LearningProgress extends ChangeNotifier {
 
   /// Calcula as estatísticas de estudo para o período selecionado (1 semana a 1 ano).
   PeriodStats getPeriodStats(PeriodRange range, {List<StudyFlow>? flows}) {
-    if (flows != null) {
-      final exerciseIds = {for (final flow in flows) ...flow.exerciseIds};
-      final flashcardIds = {for (final flow in flows) ...flow.flashcardIds};
-      final awardKeys = flows.map(_flowAwardKey).toSet();
-      final awards = Map<String, dynamic>.fromEntries(
-        _flowAwards.entries.where((entry) => awardKeys.contains(entry.key)),
-      );
-      final records = Map<String, dynamic>.fromEntries(
-        _records.entries.where((entry) {
-          final parts = entry.key.split(':');
-          if (parts.length < 2) return false;
-          final id = int.tryParse(parts[1]);
-          return switch (parts.first) {
-            'exercise' || 'exercises' => exerciseIds.contains(id),
-            'flashcard' || 'flashcards' => flashcardIds.contains(id),
-            _ => false,
-          };
-        }),
-      );
-      return PeriodStats.calculate(
-        range: range,
-        records: records,
-        studyDays: {
-          for (final record in records.values)
-            ...List<String>.from(record['days'] as List? ?? []),
-          for (final award in awards.values)
-            if (award['day'] is String) award['day'] as String,
-        },
-        flowAwards: awards,
-      );
-    }
     _periodStatsCache ??= {};
-    return _periodStatsCache!.putIfAbsent(
-      range,
-      () => PeriodStats.calculate(
+    final cacheKey = flows == null
+        ? range.name
+        : '${range.name}:${flows.map((f) => f.id).join(',')}';
+    return _periodStatsCache!.putIfAbsent(cacheKey, () {
+      if (flows != null) {
+        final exerciseIds = {for (final flow in flows) ...flow.exerciseIds};
+        final flashcardIds = {for (final flow in flows) ...flow.flashcardIds};
+        final awardKeys = flows.map(_flowAwardKey).toSet();
+        final awards = Map<String, dynamic>.fromEntries(
+          _flowAwards.entries.where((entry) => awardKeys.contains(entry.key)),
+        );
+        final records = Map<String, dynamic>.fromEntries(
+          _records.entries.where((entry) {
+            final parts = entry.key.split(':');
+            if (parts.length < 2) return false;
+            final id = int.tryParse(parts[1]);
+            return switch (parts.first) {
+              'exercise' || 'exercises' => exerciseIds.contains(id),
+              'flashcard' || 'flashcards' => flashcardIds.contains(id),
+              _ => false,
+            };
+          }),
+        );
+        return PeriodStats.calculate(
+          range: range,
+          records: records,
+          studyDays: {
+            for (final record in records.values)
+              ...List<String>.from(record['days'] as List? ?? []),
+            for (final award in awards.values)
+              if (award['day'] is String) award['day'] as String,
+          },
+          flowAwards: awards,
+        );
+      }
+      return PeriodStats.calculate(
         range: range,
         records: _records,
         studyDays: _studyDays,
         flowAwards: _flowAwards,
-      ),
-    );
+      );
+    });
   }
 
   /// Desmarca opções ao fechar o app se a memória muscular estiver desativada,

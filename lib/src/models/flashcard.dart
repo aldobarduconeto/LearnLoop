@@ -13,6 +13,9 @@ class Flashcard {
 
   late final String searchIndex = normalizeText('$question $answer');
 
+  /// Cached progress key for O(1) stats lookups without toIso8601String recomputations.
+  late final String progressKey = 'flashcards:$id:${createdAt.toIso8601String()}';
+
   Flashcard({
     this.id,
     this.difficulty = 1,

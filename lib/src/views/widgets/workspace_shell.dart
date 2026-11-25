@@ -105,9 +105,11 @@ class WorkspaceShell extends StatelessWidget {
                           children: [
                             for (var i = 0; i < pages.length; i++)
                               visited.contains(i)
-                                  ? TickerMode(
-                                      enabled: i == index,
-                                      child: pages[i],
+                                  ? RepaintBoundary(
+                                      child: TickerMode(
+                                        enabled: i == index,
+                                        child: pages[i],
+                                      ),
                                     )
                                   : const SizedBox.shrink(),
                           ],
